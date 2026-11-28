@@ -1007,6 +1007,13 @@ fn main() {
             std::thread::sleep(Duration::from_secs(2));
             continue;
         }
+        // Scanning is off (Settings, until restart): what is registered and mounted stays; rescan,
+        // rebuild and purge requests stay queued. /api/scanning wakes the loop when it is turned on.
+        if state.scan_off.load(Ordering::SeqCst) {
+            state.busy.store(false, Ordering::SeqCst);
+            state.wait(Duration::from_secs(60));
+            continue;
+        }
         // Held to the end of the pass (dropped at `continue` and before the wait): /api/delete waits on it.
         let work = state.work.lock().unwrap();
         // A self-update is under way: the new copy quits this one soon, not in the middle of a build.

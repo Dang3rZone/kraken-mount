@@ -393,6 +393,10 @@ Self-update (`src/update.rs`): always on, no setting, once per start, on its own
 `main::parse_release` with asset `kraken-mount.elf`), logged `update: latest <tag> (running <v>)` or `update: <error>`
 (no such asset is an error). The release is kept for `/api/state` `update` and `POST /api/self_update` only when its
 `tag_name` is newer than `CARGO_PKG_VERSION` (`main::newer`) and the asset size is > 0.
+Scanning off: `POST /api/scanning` body `off` (the Settings switch "Disable scanning") sets `State::scan_off`, and the
+loop idles before it takes `work`: no scan/build/register/purge, what is registered and mounted stays, requests stay
+queued; body `on` wakes it. The UI shows a banner while it is off. In memory only: a restart scans again (the `/system_ex/app` mounts are gone after a reboot
+and only a pass puts them back).
 Running game: while `launch::watch` reports a live session (`running`), the loop does no
 scan/build/register/purge (a game starting mid-scan stops the scan before the next title);
 rescan/rebuild/purge requests stay queued and run after the game exits (2 s poll).
@@ -836,7 +840,7 @@ answers, and two copies would scan at once. The install fails and its marker mea
   new build shows at once instead of on the next open). These three are `no-cache`,
   the rest `no-store`.
 - `GET /api/state`:
-  `{version, update:{version:"<tag>", size}|null (the installable newer release found at start, see Self-update), busy, paused, waiting:"shadowmount"|null, running:[TID], install:{running, percent: 0..100|null, count: queue + installable + kept (the rail item)},
+  `{version, update:{version:"<tag>", size}|null (the installable newer release found at start, see Self-update), busy, scan_off, paused, waiting:"shadowmount"|null, running:[TID], install:{running, percent: 0..100|null, count: queue + installable + kept (the rail item)},
   games:[{title_id, title_name, version, path, kind:"pkg"|"folder"|"installed", packing:"plain"|"zstd"|"lz4"|null (installed: null),
   drive, size, status:"pending"|"checking"|"building"|"ready"|"error"|"duplicate", error, cache_size, cache_built, backport,
   playgo: bool|null (the memoized "eboot imports PlayGo", null when unknown or `add_emulators` is off), playgo_off: bool (false while `add_emulators` is off),
@@ -888,6 +892,8 @@ answers, and two copies would scan at once. The install fails and its marker mea
   `ampr/libSceAmpr.sprx`; `POST /api/ampr/update` -> forced update, answered when done: 200 + result text,
   409 while one runs, 502 + error text.
 - `POST /api/rescan`, `POST /api/rebuild/<TID>`, `POST /api/rebuild-all`, `POST /api/purge` -> 204.
+- `POST /api/scanning`, body `on`|`off` -> 204, else 400: the Settings switch "Disable scanning" (`State::scan_off`,
+  in memory until the payload restarts; see the scan loop).
 - `POST /api/sizes/<TID>`, body = a `duplicate` row's path -> `{game}`: that copy's size only (.pkg length, folder
   du); 404 when the body is not a duplicate of the title.
 - `GET /api/sizes/<TID>` -> `{game: u64, dlc: u64, save: u64|null, cache: u64}` in bytes,

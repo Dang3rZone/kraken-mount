@@ -1247,6 +1247,7 @@ html.kbd .sheet button.primary:focus { background: var(--accent); border-color: 
   <div class="banner warn" id="noampr" role="status" data-i18n="noAmpr" data-args="file=libSceAmpr.sprx;dir=/data/krakenmount/ampr/" data-wrap="file=b">ampr-emu-ng is missing: put <b>libSceAmpr.sprx</b> into /data/krakenmount/ampr/. FPKG games cannot run without it.</div>
   <div class="banner warn" id="paused" role="status"></div>
   <div class="banner warn" id="waiting" role="status"></div>
+  <div class="banner warn" id="scanoff" role="status"></div>
   <div class="banner" id="eject" role="status"></div>
   <div class="banner ok" id="update"><span id="update-msg" role="status"></span>
     <span class="banner-btns"><button class="small primary" type="button" id="update-go">Update</button><button class="small" type="button" id="update-later">Later</button></span></div>
@@ -1457,6 +1458,9 @@ html.kbd .sheet button.primary:focus { background: var(--accent); border-color: 
   </section>
   <section class="group" aria-labelledby="g-library">
     <h3 id="g-library" data-i18n="gLibrary">Library &amp; scan</h3>
+    <label class="row"><span><span class="lbl" data-i18n="scanOff">Disable scanning</span>
+      <span class="hint" data-i18n="scanOffHint">Until Kraken Mount restarts. No new games are added, the ones already on the home screen stay.</span></span>
+      <input type="checkbox" id="f_scan_off"></label>
     <label class="row col"><span class="lbl" data-i18n="scanPaths">Scan paths</span>
       <span class="hint" data-i18n="scanPathsHint">One per line. Empty = default roots (/data/homebrew, /data/etaHEN/games, each drive's homebrew, etaHEN/games and root).</span>
       <textarea id="f_scanpath" spellcheck="false"></textarea></label>
@@ -1605,6 +1609,7 @@ var MSG = {
     stopBusy: 'A game is running: close it first, then stop Kraken Mount.',
     stopInstall: 'An install is running or queued: wait for it to finish or cancel it, then stop Kraken Mount.',
     waitSmp: 'ShadowMount+ is running: stop it to use Kraken Mount. Games appear once it stops.',
+    scanOffBanner: 'Scanning is off until Kraken Mount restarts, so new games are not added. Turn it back on in Settings.',
     stopped: 'Kraken Mount stopped. Open the Kraken Mount tile to start it again.',
     // Library: filters, drives, cards, empty state, log
     prevFilter: 'Previous filter (L2)', nextFilter: 'Next filter (R2)', sourceType: 'Source type',
@@ -1678,6 +1683,8 @@ var MSG = {
     scanInterval: 'Scan interval, seconds (1-3600)',
     stabilityWait: 'Wait for a copy to finish, seconds (0-3600, 0 = off)',
     autoRemoveMissing: 'Remove a game from the home screen when its source is missing',
+    scanOff: 'Disable scanning',
+    scanOffHint: 'Until Kraken Mount restarts. No new games are added, the ones already on the home screen stay.',
     autoRemoveDelay: 'Remove after missing for, seconds (1-86400)',
     lowSpaceGb: 'Low space warning, GB',
     notify: 'System notifications',
@@ -1794,6 +1801,7 @@ var MSG = {
     stopBusy: 'Идёт игра: сначала закройте её, затем остановите Kraken Mount.',
     stopInstall: 'Идёт или ожидает установка: дождитесь её окончания или отмените, затем остановите Kraken Mount.',
     waitSmp: 'Запущен ShadowMount+: остановите его, чтобы использовать Kraken Mount. Игры появятся после его остановки.',
+    scanOffBanner: 'Сканирование отключено до перезапуска Kraken Mount, новые игры не добавляются. Включить его можно в разделе Настройки.',
     stopped: 'Kraken Mount остановлен. Чтобы запустить его снова, откройте плитку Kraken Mount.',
     prevFilter: 'Предыдущий фильтр (L2)', nextFilter: 'Следующий фильтр (R2)', sourceType: 'Тип источника',
     kindAll: 'Все', kindFolders: 'Обычные', badgeFolder: 'Обычная',
@@ -1863,6 +1871,8 @@ var MSG = {
     scanInterval: 'Интервал сканирования, секунды (1-3600)',
     stabilityWait: 'Ждать окончания копирования, секунды (0-3600, 0 = выкл.)',
     autoRemoveMissing: 'Убирать игру с главного экрана, если её источник пропал',
+    scanOff: 'Отключить сканирование',
+    scanOffHint: 'До перезапуска Kraken Mount. Новые игры не добавляются, игры на главном экране остаются.',
     autoRemoveDelay: 'Убирать после отсутствия в течение, секунды (1-86400)',
     lowSpaceGb: 'Предупреждать о нехватке места, GB',
     notify: 'Системные уведомления',
@@ -2014,6 +2024,7 @@ var MSG = {
     stopBusy: '有游戏正在运行：请先关闭游戏，再停止 Kraken Mount。',
     stopInstall: '有安装正在进行或排队：请等待完成或取消，再停止 Kraken Mount。',
     waitSmp: 'ShadowMount+ 正在运行：请停止它以使用 Kraken Mount。停止后游戏将会显示。',
+    scanOffBanner: '扫描已关闭，直到 Kraken Mount 重启，不会添加新游戏。可在设置中重新开启。',
     stopped: 'Kraken Mount 已停止。打开 Kraken Mount 磁贴即可再次启动。',
     prevFilter: '上一个筛选 (L2)', nextFilter: '下一个筛选 (R2)', sourceType: '来源类型',
     kindAll: '全部', kindFolders: '普通', badgeFolder: '普通',
@@ -2083,6 +2094,8 @@ var MSG = {
     scanInterval: '扫描间隔，秒 (1-3600)',
     stabilityWait: '等待复制完成，秒 (0-3600，0 = 关闭)',
     autoRemoveMissing: '来源缺失时从主屏幕移除游戏',
+    scanOff: '停用扫描',
+    scanOffHint: '直到 Kraken Mount 重启。不会添加新游戏，主屏幕上已有的游戏保留。',
     autoRemoveDelay: '缺失多久后移除，秒 (1-86400)',
     lowSpaceGb: '空间不足警告，GB',
     notify: '系统通知',
@@ -2234,6 +2247,7 @@ var MSG = {
     stopBusy: 'Ein Spiel läuft: Schließen Sie es zuerst und beenden Sie dann Kraken Mount.',
     stopInstall: 'Eine Installation läuft oder wartet: Warten Sie das Ende ab oder brechen Sie sie ab und beenden Sie dann Kraken Mount.',
     waitSmp: 'ShadowMount+ läuft: Beenden Sie es, um Kraken Mount zu nutzen. Die Spiele erscheinen, sobald es beendet ist.',
+    scanOffBanner: 'Der Scan ist bis zum Neustart von Kraken Mount aus, neue Spiele werden nicht hinzugefügt. In den Einstellungen wieder einschalten.',
     stopped: 'Kraken Mount wurde beendet. Öffnen Sie die Kachel Kraken Mount, um es erneut zu starten.',
     prevFilter: 'Vorheriger Filter (L2)', nextFilter: 'Nächster Filter (R2)', sourceType: 'Quelltyp',
     kindAll: 'Alle', kindFolders: 'Einfach', badgeFolder: 'Einfach',
@@ -2303,6 +2317,8 @@ var MSG = {
     scanInterval: 'Scan-Intervall, Sekunden (1-3600)',
     stabilityWait: 'Auf Ende des Kopierens warten, Sekunden (0-3600, 0 = aus)',
     autoRemoveMissing: 'Spiel vom Startbildschirm entfernen, wenn seine Quelle fehlt',
+    scanOff: 'Scan deaktivieren',
+    scanOffHint: 'Bis Kraken Mount neu startet. Neue Spiele werden nicht hinzugefügt, Spiele auf dem Startbildschirm bleiben.',
     autoRemoveDelay: 'Entfernen nach Fehlen von, Sekunden (1-86400)',
     lowSpaceGb: 'Warnung bei wenig Platz, GB',
     notify: 'Systembenachrichtigungen',
@@ -2454,6 +2470,7 @@ var MSG = {
     stopBusy: 'Hay un juego en curso: ciérralo primero y luego detén Kraken Mount.',
     stopInstall: 'Hay una instalación en curso o en cola: espera a que termine o cancélala y luego detén Kraken Mount.',
     waitSmp: 'ShadowMount+ está en ejecución: detenlo para usar Kraken Mount. Los juegos aparecerán cuando se detenga.',
+    scanOffBanner: 'El escaneo está desactivado hasta que Kraken Mount se reinicie, no se añaden juegos nuevos. Vuelve a activarlo en Ajustes.',
     stopped: 'Kraken Mount se ha detenido. Abre el icono de Kraken Mount para iniciarlo de nuevo.',
     prevFilter: 'Filtro anterior (L2)', nextFilter: 'Filtro siguiente (R2)', sourceType: 'Tipo de origen',
     kindAll: 'Todos', kindFolders: 'Simples', badgeFolder: 'Simple',
@@ -2523,6 +2540,8 @@ var MSG = {
     scanInterval: 'Intervalo de escaneo, segundos (1-3600)',
     stabilityWait: 'Esperar a que termine la copia, segundos (0-3600, 0 = desactivado)',
     autoRemoveMissing: 'Quitar un juego de la pantalla de inicio si falta su origen',
+    scanOff: 'Desactivar el escaneo',
+    scanOffHint: 'Hasta que Kraken Mount se reinicie. No se añaden juegos nuevos, los que ya están en la pantalla de inicio se quedan.',
     autoRemoveDelay: 'Quitar tras faltar durante, segundos (1-86400)',
     lowSpaceGb: 'Aviso de poco espacio, GB',
     notify: 'Notificaciones del sistema',
@@ -2674,6 +2693,7 @@ var MSG = {
     stopBusy: 'Un jeu est en cours : fermez-le, puis arrêtez Kraken Mount.',
     stopInstall: 'Une installation est en cours ou en attente : attendez la fin ou annulez-la, puis arrêtez Kraken Mount.',
     waitSmp: 'ShadowMount+ est en cours d\'exécution : arrêtez-le pour utiliser Kraken Mount. Les jeux apparaîtront dès son arrêt.',
+    scanOffBanner: "L'analyse est désactivée jusqu'au redémarrage de Kraken Mount, aucun nouveau jeu n'est ajouté. Réactivez-la dans les Paramètres.",
     stopped: 'Kraken Mount est arrêté. Ouvrez la vignette Kraken Mount pour le relancer.',
     prevFilter: 'Filtre précédent (L2)', nextFilter: 'Filtre suivant (R2)', sourceType: 'Type de source',
     kindAll: 'Tous', kindFolders: 'Simples', badgeFolder: 'Simple',
@@ -2743,6 +2763,8 @@ var MSG = {
     scanInterval: "Intervalle d'analyse, secondes (1-3600)",
     stabilityWait: "Attendre la fin d'une copie, secondes (0-3600, 0 = désactivé)",
     autoRemoveMissing: "Retirer un jeu de l'écran d'accueil quand sa source manque",
+    scanOff: "Désactiver l'analyse",
+    scanOffHint: "Jusqu'au redémarrage de Kraken Mount. Aucun nouveau jeu n'est ajouté, ceux déjà sur l'écran d'accueil restent.",
     autoRemoveDelay: 'Retirer après une absence de, secondes (1-86400)',
     lowSpaceGb: 'Alerte de place faible, GB',
     notify: 'Notifications système',
@@ -2894,6 +2916,7 @@ var MSG = {
     stopBusy: 'ゲームが実行中です: 先にゲームを閉じてから Kraken Mount を停止してください。',
     stopInstall: 'インストールが実行中または待機中です: 完了を待つかキャンセルしてから Kraken Mount を停止してください。',
     waitSmp: 'ShadowMount+ が実行中です: Kraken Mount を使うには停止してください。停止するとゲームが表示されます。',
+    scanOffBanner: 'Kraken Mount を再起動するまでスキャンはオフです。新しいゲームは追加されません。設定で再びオンにできます。',
     stopped: 'Kraken Mount は停止しました。再び起動するには Kraken Mount タイルを開いてください。',
     prevFilter: '前のフィルター (L2)', nextFilter: '次のフィルター (R2)', sourceType: 'ソースの種類',
     kindAll: 'すべて', kindFolders: 'プレーン', badgeFolder: 'プレーン',
@@ -2963,6 +2986,8 @@ var MSG = {
     scanInterval: 'スキャン間隔、秒 (1-3600)',
     stabilityWait: 'コピー完了を待つ、秒 (0-3600、0 = オフ)',
     autoRemoveMissing: 'ソースが見つからないゲームをホーム画面から削除',
+    scanOff: 'スキャンを無効にする',
+    scanOffHint: 'Kraken Mount を再起動するまで。新しいゲームは追加されず、ホーム画面のゲームはそのまま残ります。',
     autoRemoveDelay: '削除までの不在時間、秒 (1-86400)',
     lowSpaceGb: '空き容量不足の警告、GB',
     notify: 'システム通知',
@@ -3114,6 +3139,7 @@ var MSG = {
     stopBusy: 'Há um jogo em execução: feche-o primeiro e depois pare o Kraken Mount.',
     stopInstall: 'Há uma instalação em execução ou na fila: aguarde o fim ou cancele-a e depois pare o Kraken Mount.',
     waitSmp: 'O ShadowMount+ está em execução: pare-o para usar o Kraken Mount. Os jogos aparecem quando ele parar.',
+    scanOffBanner: 'A varredura está desativada até o Kraken Mount reiniciar, nenhum jogo novo é adicionado. Ative de novo em Configurações.',
     stopped: 'O Kraken Mount foi parado. Abra o bloco do Kraken Mount para iniciá-lo de novo.',
     prevFilter: 'Filtro anterior (L2)', nextFilter: 'Próximo filtro (R2)', sourceType: 'Tipo de origem',
     kindAll: 'Todos', kindFolders: 'Simples', badgeFolder: 'Simples',
@@ -3183,6 +3209,8 @@ var MSG = {
     scanInterval: 'Intervalo de varredura, segundos (1-3600)',
     stabilityWait: 'Aguardar o fim da cópia, segundos (0-3600, 0 = desligado)',
     autoRemoveMissing: 'Remover um jogo da tela inicial quando a origem sumir',
+    scanOff: 'Desativar a varredura',
+    scanOffHint: 'Até o Kraken Mount reiniciar. Nenhum jogo novo é adicionado, os que já estão na tela inicial continuam.',
     autoRemoveDelay: 'Remover após ausência de, segundos (1-86400)',
     lowSpaceGb: 'Aviso de pouco espaço, GB',
     notify: 'Notificações do sistema',
@@ -3334,6 +3362,7 @@ var MSG = {
     stopBusy: 'Un gioco è in esecuzione: chiudilo prima, poi arresta Kraken Mount.',
     stopInstall: 'Un\'installazione è in corso o in coda: attendi la fine o annullala, poi arresta Kraken Mount.',
     waitSmp: 'ShadowMount+ è in esecuzione: arrestalo per usare Kraken Mount. I giochi compariranno quando si arresta.',
+    scanOffBanner: 'La scansione è disattivata fino al riavvio di Kraken Mount, non vengono aggiunti nuovi giochi. Riattivala nelle Impostazioni.',
     stopped: 'Kraken Mount è stato arrestato. Apri il riquadro Kraken Mount per avviarlo di nuovo.',
     prevFilter: 'Filtro precedente (L2)', nextFilter: 'Filtro successivo (R2)', sourceType: 'Tipo di sorgente',
     kindAll: 'Tutti', kindFolders: 'Semplici', badgeFolder: 'Semplice',
@@ -3403,6 +3432,8 @@ var MSG = {
     scanInterval: 'Intervallo di scansione, secondi (1-3600)',
     stabilityWait: 'Attendi la fine della copia, secondi (0-3600, 0 = disattivato)',
     autoRemoveMissing: 'Rimuovi un gioco dalla schermata home se la sorgente manca',
+    scanOff: 'Disattiva la scansione',
+    scanOffHint: 'Fino al riavvio di Kraken Mount. Non vengono aggiunti nuovi giochi, quelli già nella schermata home restano.',
     autoRemoveDelay: "Rimuovi dopo un'assenza di, secondi (1-86400)",
     lowSpaceGb: 'Avviso spazio insufficiente, GB',
     notify: 'Notifiche di sistema',
@@ -3554,6 +3585,7 @@ var MSG = {
     stopBusy: '게임이 실행 중입니다: 먼저 게임을 닫은 다음 Kraken Mount를 중지하세요.',
     stopInstall: '설치가 진행 중이거나 대기 중입니다: 완료될 때까지 기다리거나 취소한 다음 Kraken Mount를 중지하세요.',
     waitSmp: 'ShadowMount+가 실행 중입니다: Kraken Mount를 사용하려면 중지하세요. 중지되면 게임이 표시됩니다.',
+    scanOffBanner: 'Kraken Mount를 다시 시작할 때까지 스캔이 꺼져 있어 새 게임이 추가되지 않습니다. 설정에서 다시 켤 수 있습니다.',
     stopped: 'Kraken Mount가 중지되었습니다. 다시 시작하려면 Kraken Mount 타일을 여세요.',
     prevFilter: '이전 필터 (L2)', nextFilter: '다음 필터 (R2)', sourceType: '소스 유형',
     kindAll: '전체', kindFolders: '일반', badgeFolder: '일반',
@@ -3623,6 +3655,8 @@ var MSG = {
     scanInterval: '스캔 간격, 초 (1-3600)',
     stabilityWait: '복사가 끝날 때까지 대기, 초 (0-3600, 0 = 끔)',
     autoRemoveMissing: '소스가 없으면 홈 화면에서 게임 제거',
+    scanOff: '스캔 끄기',
+    scanOffHint: 'Kraken Mount를 다시 시작할 때까지. 새 게임은 추가되지 않고 홈 화면에 있는 게임은 그대로 남습니다.',
     autoRemoveDelay: '없어진 뒤 제거까지, 초 (1-86400)',
     lowSpaceGb: '공간 부족 경고, GB',
     notify: '시스템 알림',
@@ -3774,6 +3808,7 @@ var MSG = {
     stopBusy: 'هناك لعبة قيد التشغيل: أغلقها أولًا، ثم أوقف Kraken Mount.',
     stopInstall: 'هناك تثبيت قيد التشغيل أو في الانتظار: انتظر حتى ينتهي أو ألغه، ثم أوقف Kraken Mount.',
     waitSmp: 'ShadowMount+ قيد التشغيل: أوقفه لاستخدام Kraken Mount. ستظهر الألعاب عند إيقافه.',
+    scanOffBanner: 'المسح متوقف حتى إعادة تشغيل Kraken Mount، ولن تُضاف ألعاب جديدة. أعد تشغيله من الإعدادات.',
     stopped: 'توقّف Kraken Mount. افتح لوحة Kraken Mount لتشغيله مرة أخرى.',
     prevFilter: 'الفلتر السابق (L2)', nextFilter: 'الفلتر التالي (R2)', sourceType: 'نوع المصدر',
     kindAll: 'الكل', kindFolders: 'عادية', badgeFolder: 'عادي',
@@ -3843,6 +3878,8 @@ var MSG = {
     scanInterval: 'فاصل المسح، بالثواني (1-3600)',
     stabilityWait: 'انتظار انتهاء النسخ، بالثواني (0-3600، 0 = إيقاف)',
     autoRemoveMissing: 'إزالة اللعبة من الشاشة الرئيسية عند فقدان مصدرها',
+    scanOff: 'إيقاف المسح',
+    scanOffHint: 'حتى إعادة تشغيل Kraken Mount. لا تُضاف ألعاب جديدة، وتبقى الألعاب الموجودة على الشاشة الرئيسية.',
     autoRemoveDelay: 'الإزالة بعد الغياب لمدة، بالثواني (1-86400)',
     lowSpaceGb: 'تحذير المساحة القليلة، GB',
     notify: 'إشعارات النظام',
@@ -5275,6 +5312,8 @@ async function poll() {
     if (!state.paused) queued = false;
     setBanner('paused', !!state.paused, pausedText);
     setBanner('waiting', !!state.waiting, function () { return t('waitSmp'); });
+    setBanner('scanoff', state.scan_off === true, function () { return t('scanOffBanner'); });
+    if (!$('f_scan_off').disabled) $('f_scan_off').checked = state.scan_off === true;
     var games = Array.isArray(state.games) ? state.games : [];
     renderChips(games);
     renderStorage(state.drives);
@@ -5487,6 +5526,20 @@ NUMS.concat(['scanpath']).forEach(function (k) {
   f.onblur = function () { if (typeTimer) commitForm(); };
 });
 BOOLS.forEach(function (k) { $('f_' + k).onchange = commitForm; });
+// Not a setting: POST /api/scanning, in memory until the payload restarts (State::scan_off).
+$('f_scan_off').onchange = async function () {
+  var box = this, off = box.checked;
+  box.disabled = true;
+  try {
+    var r = await fetch('/api/scanning', { method: 'POST', body: off ? 'off' : 'on' });
+    if (!r.ok) throw new Error((await r.text()) || 'HTTP ' + r.status);
+  } catch (e) {
+    box.checked = !off;
+    showMsg(function () { return t('saveFailed', { error: e.message }); }, 'err');
+  }
+  box.disabled = false;
+  schedule(300);
+};
 $('f_install_delete_source').onchange = function () { $('i_del').checked = this.checked; commitForm(); };
 each('#f_ui_theme button', function (b) { b.onclick = function () { setUi({ ui_theme: this.getAttribute('data-value') }); }; });
 each('#f_ui_scheme .swatch', function (b) { b.onclick = function () { setUi({ ui_scheme: this.getAttribute('data-scheme-pick') }); }; });
