@@ -39,6 +39,9 @@ pub struct State {
     /// Purge requested: done by the scan loop, so it never races a build.
     pub purge: AtomicBool,
     pub busy: AtomicBool,
+    /// Settings "Disable scanning": the scan loop idles (no scan, build, register or purge). In memory
+    /// only: the /system_ex/app mounts are gone after a reboot and only a pass puts them back.
+    pub scan_off: AtomicBool,
     /// Start-up is waiting for this ("shadowmount", main::wait_ready); None once ready.
     pub waiting: Mutex<Option<&'static str>>,
     /// Held by the scan loop for a whole pass (scan, purge, build, register); delete takes it.
@@ -62,6 +65,7 @@ impl State {
             forced: Mutex::new(HashSet::new()),
             purge: AtomicBool::new(false),
             busy: AtomicBool::new(false),
+            scan_off: AtomicBool::new(false),
             waiting: Mutex::new(None),
             work: Mutex::new(()),
             low_space: AtomicBool::new(false),
@@ -614,6 +618,18 @@ fn route(state: &Arc<State>, head: &str, body: &[u8], loopback: bool) -> Reply {
             state.wake();
             no_content()
         }
+        ("POST", "/api/scanning") => {
+            let off = match body {
+                b"on" => false,
+                b"off" => true,
+                _ => return reply(400, "text/plain", "expected on or off"),
+            };
+            if state.scan_off.swap(off, Ordering::SeqCst) != off {
+                log!("scanning {}", if off { "off (until restart)" } else { "on" });
+            }
+            state.wake();
+            no_content()
+        }
         ("POST", "/api/rebuild-all") => {
             let tids = state.library();
             log!("rebuild of all {} games requested", tids.len());
@@ -989,6 +1005,7 @@ fn api_state(state: &State) -> Vec<u8> {
         "version": env!("CARGO_PKG_VERSION"),
         "update": crate::update::available(),
         "busy": state.busy.load(Ordering::SeqCst),
+        "scan_off": state.scan_off.load(Ordering::SeqCst),
         "paused": !running.is_empty(),
         "waiting": *state.waiting.lock().unwrap(),
         "running": running,
