@@ -210,6 +210,8 @@ type Key = (PathBuf, u64, i64);
 /// `.ffpfsc` whose inner image does not mount had its container attached and released each pass).
 /// A changed file tries again at once, the same file after RETRY_FAILED (a busy LVD unit, a drive
 /// replugged mid-attach).
+/// ponytail: an entry goes only when its path is tried again, so a deleted image's stays (a few
+/// bytes each); a transient attach error also waits RETRY_FAILED unless the file changes.
 static FAILED: OnceLock<Mutex<HashMap<Key, (Instant, ErrorKind, String)>>> = OnceLock::new();
 const RETRY_FAILED: Duration = Duration::from_secs(10 * 60);
 
