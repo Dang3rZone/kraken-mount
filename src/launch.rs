@@ -13,7 +13,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-/// The console's system fonts, mounted read-only into each sandbox we overlay.
+/// The console's system fonts, mounted read-only into each homebrew's sandbox (scan::homebrew).
 const FONTS: &str = "/preinst/common/font";
 const SANDBOX_ROOT: &str = "/mnt/sandbox";
 /// Fast path: how long to wait for ShellCore's common/lib mount after the sandbox dir appears.
@@ -351,6 +351,8 @@ impl Session {
     /// The backport's loose files into an installed title's nsfs /app0 of sandbox `name` (SMP's
     /// pre-spawn NSFS redirects). `when`: "sandbox" (fast path), "poll" (before exec) or "exec" (the
     /// last try, after the eboot.bin was loaded). Quiet while /app0 is not nsfs; at exec a skip.
+    /// Before exec, an /app0 that is not the final one yet (NotReady: the system replaces its first
+    /// nsfs /app0 a few ms after mounting it) is tried again, quietly.
     fn redirect(&mut self, name: &str, when: &str) {
         let Some(w) = self.backport.clone() else { return };
         let r = nsfs::apply(&self.tid, name, w.backport.as_deref().map(std::path::Path::new), w.hide_ampr);
@@ -364,7 +366,10 @@ impl Session {
         }
         let ms = now_ms().saturating_sub(self.seen);
         match r {
-            Ok(nsfs::Applied::NotNsfs) if when != "exec" => return,
+            Ok(nsfs::Applied::NotNsfs | nsfs::Applied::NotReady) if when != "exec" => return,
+            Ok(nsfs::Applied::NotReady) => {
+                tlog!("{} sandbox /app0 not ready at exec ({ms} ms after sandbox seen); no backport redirects: {bp}", self.tid)
+            }
             Ok(nsfs::Applied::NotNsfs) => {
                 tlog!("{} sandbox /app0 not nsfs at exec ({ms} ms after sandbox seen); no backport redirects: {bp}", self.tid)
             }
@@ -446,6 +451,19 @@ impl Session {
     /// game (ng) can reach /data/homebrew/<pkg> and /data/ampr_*; without ShadowMountPlus the
     /// sandbox has no /data. The same for every mounted /mnt/usbN and /mnt/extN (a pkg or packs
     /// on USB). An existing nullfs of the same source there (/user/data for /data) is kept.
+    /// A homebrew (scan::homebrew), with or without an overlay: the console's fonts, read-only (SMP
+    /// mount_sandbox_fonts): it draws CJK, Arabic or Thai text with them, and the sandbox has no
+    /// /preinst. Games get none. None on a firmware without the folder.
+    fn mount_fonts(&mut self, lib: &str) {
+        let Some(root) = std::path::Path::new(lib).parent().and_then(|p| p.parent()).and_then(|p| p.parent())
+        else {
+            return;
+        };
+        if crate::scan::homebrew(&self.tid) && std::path::Path::new(FONTS).is_dir() {
+            self.mount_dir(&format!("{}{FONTS}", root.display()), FONTS, libc::MNT_RDONLY as i32);
+        }
+    }
+
     fn mount_data(&mut self, lib: &str) {
         // lib = <sandbox>/<x>/common/lib
         let Some(root) = std::path::Path::new(lib).parent().and_then(|p| p.parent()).and_then(|p| p.parent())
@@ -455,11 +473,7 @@ impl Session {
         for from in std::iter::once("/data".to_string()).chain(crate::storage::mounted_aliases()) {
             self.mount_dir(&format!("{}{from}", root.display()), &from, 0);
         }
-        // The console's fonts, read-only (SMP mount_sandbox_fonts): homebrew draws CJK, Arabic or Thai
-        // text with them, and the sandbox has no /preinst. None on a firmware without the folder.
-        if std::path::Path::new(FONTS).is_dir() {
-            self.mount_dir(&format!("{}{FONTS}", root.display()), FONTS, libc::MNT_RDONLY as i32);
-        }
+        self.mount_fonts(lib);
         // An installed title (stamp kind "installed"): /app0 stays the system's (its own install, no
         // /system_ex/app/<TID> of ours), no /app0/kraken.
         if crate::cache::stamp_kind(&self.tid).as_deref() == Some("installed") {
@@ -894,8 +908,9 @@ impl Watcher {
         }
         let mut s = Session::new(tid);
         // Still a session without an overlay: `running` must hold the title while its game runs.
-        let mut lib_done = s.srcs.is_empty();
-        if lib_done {
+        // A homebrew without one still waits for common/lib: it gets the fonts (mount_fonts).
+        let mut lib_done = s.srcs.is_empty() && !crate::scan::homebrew(tid);
+        if s.srcs.is_empty() {
             tlog!("{tid} empty fakelib, nothing to overlay; not mounting");
         }
         let root = format!("{SANDBOX_ROOT}/{name}");
@@ -909,6 +924,7 @@ impl Watcher {
                 if let Ok(t) = top_mount(&lib) {
                     if t.on == lib {
                         match s.srcs.iter().position(|x| is_our_overlay(&t, x)) {
+                            None if s.srcs.is_empty() => s.mount_fonts(&lib),
                             Some(i) if i + 1 == s.srcs.len() => tlog!("{tid} common/lib already has our overlay: {lib}"),
                             Some(i) => {
                                 tlog!("{tid} common/lib has our layer {}; mounting the rest", s.srcs[i]);
@@ -1050,7 +1066,10 @@ impl Watcher {
             // A reused session: a partial cleanup may have taken /data and the USB mounts already
             // (mount_dir keeps the ones still in place).
             Some(lib) if on_top => s.mount_data(&lib),
-            _ if s.srcs.is_empty() => tlog!("{tid} empty fakelib, nothing to overlay; not mounting"),
+            Some(lib) if s.srcs.is_empty() => {
+                tlog!("{tid} empty fakelib, nothing to overlay; not mounting");
+                s.mount_fonts(&lib);
+            }
             // A failed overlay still gets /data and /app0/kraken: without them ng cannot open the .pkg.
             Some(lib) if top.is_some() => {
                 if !s.mount(top.map_or(0, |i| i + 1), "exec fallback") {

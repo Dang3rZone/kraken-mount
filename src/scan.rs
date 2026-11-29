@@ -130,6 +130,40 @@ fn pkg_param(path: &Path, size: u64, mtime: SystemTime) -> PkgParam {
     result
 }
 
+static OWN_AMPR_MEMO: OnceLock<Mutex<HashMap<PathBuf, (u64, SystemTime, bool)>>> = OnceLock::new();
+
+/// cache::pkg_own_ampr of an installed debug FPKG's app.pkg, memoized by size and mtime. Unreadable
+/// (retail, not a debug FPKG): false, memoized; an I/O error: None, read again next time (logged).
+pub fn own_ampr(pkg: &Path) -> Option<bool> {
+    let m = fs::metadata(pkg).ok()?;
+    let mtime = m.modified().ok()?;
+    let memo = OWN_AMPR_MEMO.get_or_init(|| Mutex::new(HashMap::new()));
+    if let Some((size, t, r)) = memo.lock().unwrap_or_else(|e| e.into_inner()).get(pkg) {
+        if *size == m.len() && *t == mtime {
+            return Some(*r);
+        }
+    }
+    // Parsed without the lock: own_ampr_known (each /api/state poll) never waits on it.
+    let r = match crate::cache::pkg_own_ampr(pkg) {
+        Ok(r) => r,
+        Err(e) if matches!(e.kind(), ErrorKind::InvalidData | ErrorKind::UnexpectedEof) => false,
+        Err(e) => {
+            log!("{}: own ampr check: {e}", pkg.display());
+            return None;
+        }
+    };
+    if r {
+        log!("{}: carries its own libSceAmpr.sprx in fakelib: always runs through ampr-emu-ng", pkg.display());
+    }
+    memo.lock().unwrap_or_else(|e| e.into_inner()).insert(pkg.to_path_buf(), (m.len(), mtime, r));
+    Some(r)
+}
+
+/// The last own_ampr result for `pkg` (the scan's), without reading it: false when never checked.
+pub fn own_ampr_known(pkg: &Path) -> bool {
+    OWN_AMPR_MEMO.get().is_some_and(|m| m.lock().unwrap_or_else(|e| e.into_inner()).get(pkg).is_some_and(|e| e.2))
+}
+
 /// Bytes of a CNT header read to classify a package (SMP sm_pkg.c PKG_HEADER_SIZE).
 const CNT_LEN: usize = 0xA0;
 /// Content flags of a patch (SMP sm_pkg.c PKG_PATCH_FLAG_MASK).
@@ -535,12 +569,16 @@ pub fn scan(roots: &[String], exclude: &[String], backports: bool, stability_wai
     let installed = crate::installed::list().into_iter()
         .filter(|g| Some(g.title_id.as_str()) != installing)
         .map(|g| {
-            // An internal debug FPKG install with ampr_installed (per title): its app.pkg is a pkg
-            // source (ng pkg mode), see installed_pkg. Retail and extended-storage installs stay native.
-            // A header that cannot be read this pass keeps the last build's kind (no rebuild flip-flop).
-            let as_pkg = g.path.starts_with("/user/app") && ng_installed(&g.title_id)
-                && crate::installed::debug_of(&g.path.join("app.pkg"))
-                    .unwrap_or_else(|| crate::cache::stamp_kind(&g.title_id).as_deref() == Some("pkg"));
+            // An internal debug FPKG install with ampr_installed (per title), or one whose package
+            // carries its own ampr emulator (own_ampr, whatever ampr_installed says): its app.pkg is a
+            // pkg source (ng pkg mode), see installed_pkg. Retail and extended-storage installs stay
+            // native. A header that cannot be read this pass keeps the last build's kind (no rebuild flip-flop).
+            let app_pkg = g.path.join("app.pkg");
+            let last_pkg = || crate::cache::stamp_kind(&g.title_id).as_deref() == Some("pkg");
+            let debug = g.path.starts_with("/user/app") && crate::installed::debug_of(&app_pkg).unwrap_or_else(last_pkg);
+            // Read whatever ampr_installed says: the web's ng_forced and /api/ng refusal use its memo.
+            let own = debug && own_ampr(&app_pkg).unwrap_or_else(last_pkg);
+            let as_pkg = debug && (ng_installed(&g.title_id) || own);
             (g.title_id.clone(), Source {
                 drive: crate::storage::drive_of(&g.path),
                 backport: if backports { backport_for(owner, roots, &g.title_id) } else { None },

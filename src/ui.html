@@ -1026,6 +1026,8 @@ html.rail-collapsed .rail-pct { position: absolute; right: 0; bottom: 0.1rem; ma
 /* Game sheet note: installed (ok) or a failed install (err). */
 .m-note { margin-bottom: var(--space-4); padding: var(--space-3) var(--space-4); border-radius: var(--radius); background: var(--warn-bg); color: var(--warn); font-size: 1.1rem; overflow-wrap: break-word; }
 .m-note.err { background: var(--danger-bg); color: var(--danger); }
+/* The locked ampr-emu-ng switch's hint (ng_forced): why it is locked, highlighted. */
+.hint.forced { display: block; margin-top: var(--space-2); padding: var(--space-2) var(--space-3); border-radius: var(--radius); background: var(--warn-bg); color: var(--warn); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *:before, *:after { -webkit-animation: none !important; animation: none !important; -webkit-transition: opacity 120ms linear !important; transition: opacity 120ms linear !important; }
@@ -1101,6 +1103,70 @@ html.rail-collapsed .rail-pct { position: absolute; right: 0; bottom: 0.1rem; ma
   [dir="rtl"] .rail { margin: 0; }
   [dir="rtl"] .rail .nav > * + *, [dir="rtl"] .rail .top-actions > * + * { margin: 0 var(--space-1) 0 0; }
 }
+/* ---------- Fan: temperatures, chart, target, when, per-game targets ---------- */
+#fanview > .banner { margin: 0 0 var(--space-4); }
+.settings-top .headsw { border: 0; padding: 0; min-height: 0; margin-left: auto; gap: var(--space-3); font-weight: 600; }
+/* Off: everything below the header is greyed and out of reach; disabled controls are not dimmed twice. */
+.fan-off .fanbody, .settings:not(.fan-off) #fgames.off .grow, .settings:not(.fan-off) #fgames.off #faddrow { opacity: 0.45; pointer-events: none; }
+.fan-off .fanbody button:disabled, .fan-off .fanbody input:disabled, .fan-off .fanbody select:disabled,
+#fgames.off button:disabled, #fgames.off select:disabled { opacity: 1; }
+.addctl { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3); padding: var(--space-4) 0 var(--space-3); }
+.stat { padding: var(--space-3); border-radius: var(--radius); background: var(--surface-2); min-width: 0; }
+.stat .k { display: block; color: var(--muted); font-size: 1rem; }
+.stat b { display: block; font-size: 1.75rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.chart { display: grid; grid-template-columns: 3rem minmax(0, 1fr); grid-template-rows: 24rem auto auto; column-gap: var(--space-2); padding: var(--space-2) 0 var(--space-4); }
+.yax { position: relative; }
+.yax span { position: absolute; right: 0; -webkit-transform: translateY(-50%); transform: translateY(-50%); color: var(--muted); font-size: 0.95rem; font-variant-numeric: tabular-nums; }
+#fchart { display: block; width: 100%; height: 100%; border-radius: var(--radius-sm); background: var(--surface-2); }
+.fgrid line { stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.xax, .spark-legend { grid-column: 2; display: flex; justify-content: space-between; color: var(--muted); font-size: 0.95rem; }
+.xax { margin-top: var(--space-1); }
+.spark-legend { flex-wrap: wrap; gap: 0 var(--space-4); margin-top: var(--space-1); }
+.flive { margin-right: var(--space-3); }
+.flive:before { content: ""; display: inline-block; width: 0.55rem; height: 0.55rem; margin-right: var(--space-1); border-radius: 50%; background: var(--ok); vertical-align: 0.1em; }
+.fan-off .flive:before { background: var(--muted); }
+.spark-legend .tline:before { content: ""; display: inline-block; width: 1.2rem; margin-right: var(--space-2); vertical-align: middle; border-top: 3px dashed var(--danger); }
+.spark-line { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; -webkit-filter: drop-shadow(0 0 5px var(--accent)); filter: drop-shadow(0 0 5px var(--accent)); }
+.spark-target { stroke: var(--danger); stroke-width: 3; stroke-dasharray: 10 6; stroke-linecap: round; vector-effect: non-scaling-stroke; -webkit-filter: drop-shadow(0 0 4px var(--danger)); filter: drop-shadow(0 0 4px var(--danger)); }
+.spark-fill { fill: url(#ffill); stroke: none; }
+.fill-top { stop-color: var(--accent); stop-opacity: 0.35; }
+.fill-bot { stop-color: var(--accent); stop-opacity: 0; }
+.hot { fill: var(--danger); fill-opacity: 0.07; }
+.plot { position: relative; min-width: 0; }
+.limit-tag { position: absolute; right: var(--space-2); -webkit-transform: translateY(-120%); transform: translateY(-120%); padding: 0.1rem var(--space-2); border-radius: var(--radius-sm); background: var(--danger); color: var(--danger-ink); font-weight: 700; font-size: 0.95rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.nowdot { position: absolute; right: 0; width: 0.8rem; height: 0.8rem; margin: -0.4rem -0.4rem 0 0; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 0 var(--accent); -webkit-animation: fpulse 2s infinite; animation: fpulse 2s infinite; }
+@-webkit-keyframes fpulse { 70% { box-shadow: 0 0 0 0.7rem transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+@keyframes fpulse { 70% { box-shadow: 0 0 0 0.7rem transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+@media (prefers-reduced-motion: reduce) { .nowdot { -webkit-animation: none; animation: none; } }
+.applied { display: inline-block; margin-left: var(--space-2); padding: 0 var(--space-2); border-radius: var(--radius-sm); background: var(--ok-bg); color: var(--ok); font-weight: 600; font-variant-numeric: tabular-nums; }
+.fan-off .applied { background: var(--surface-2); color: var(--muted); }
+.presets { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-2); padding: var(--space-2) 0 var(--space-3); }
+button.preset { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 0.1rem; height: auto; min-height: 0; padding: var(--space-3); white-space: normal; text-align: start; }
+button.preset .pi { width: 1.6rem; height: 1.6rem; margin-bottom: var(--space-1); fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+button.preset .pv { font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+button.preset .ps { color: var(--muted); font-size: 0.9rem; font-weight: 400; }
+button.preset[aria-checked="true"] { background: var(--accent-soft); color: var(--ink); }
+button.preset[aria-checked="true"] .pv, button.preset[aria-checked="true"] .pi { color: var(--accent); stroke: var(--accent); }
+.stepper { display: flex; flex: none; align-items: center; gap: var(--space-2); }
+.stepper input[type="range"] { width: 16rem; accent-color: var(--accent); }
+.stepper output { min-width: 4.5rem; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.grow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); padding: var(--space-3) 0; border-top: 1px solid var(--line); }
+.grow:last-child { padding-bottom: var(--space-4); }
+.grow .gname { flex: 1 1 16rem; min-width: 0; }
+.grow .gname b { display: block; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.grow .gname span { color: var(--muted); font: 1rem var(--font-mono); }
+.grow .gval { flex: none; min-width: 9rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.grow .gval i { color: var(--muted); font-style: normal; font-weight: 400; }
+html.kbd button.preset:focus .ps, html.kbd button.preset:focus .pv { color: var(--accent-ink); }
+html.kbd button.preset:focus .pi { stroke: var(--accent-ink); }
+html.kbd .stepper input[type="range"]:focus { outline: 2px solid var(--focus); outline-offset: 2px; }
+@media (max-width: 1100px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .presets { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 699px) {
+  .stats, .presets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .chart { grid-template-rows: 14rem auto auto; }
+  .stepper { width: 100%; } .stepper input[type="range"] { flex: 1 1 auto; width: auto; min-width: 0; }
+}
 /* Focus fill last: it must win over the hover, primary, danger and selected rules above. */
 html.kbd button:focus, html.kbd a.button:focus, html.kbd .rail .rail-item:focus, html.kbd .chips .seg-opt:focus,
 html.kbd button.drive:focus, html.kbd .segmented button:focus, html.kbd button.swatch:focus, html.kbd button.shoulder:focus {
@@ -1151,6 +1217,10 @@ html.kbd .sheet button.primary:focus { background: var(--accent); border-color: 
     <button class="seg-opt rail-item" role="tab" id="tab-hidden" aria-selected="false" aria-controls="hiddengames" data-view="hiddengames" type="button">
       <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c5 0 8.5 4.5 9.5 7a12.6 12.6 0 0 1-2.8 3.9M6.3 6.3C4.3 7.7 3 9.7 2.5 12c1 2.5 4.5 7 9.5 7a9.7 9.7 0 0 0 5.2-1.5"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
       <span class="rail-label" data-i18n="hiddenTab">Hidden</span>
+    </button>
+    <button class="seg-opt rail-item" role="tab" id="tab-fan" aria-selected="false" aria-controls="fan" data-view="fan" type="button">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M12 10c0-4 1-7 4-7s3 4-1.5 6M14 12c4 0 7 1 7 4s-4 3-6-1.5M12 14c0 4-1 7-4 7s-3-4 1.5-6M10 12c-4 0-7-1-7-4s4-3 6 1.5"/></svg>
+      <span class="rail-label" data-i18n="fanTab">Fan</span>
     </button>
     <button class="seg-opt rail-item" role="tab" id="tab-settings" aria-selected="false" aria-controls="settings" data-view="settings" type="button">
       <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>
@@ -1282,6 +1352,77 @@ html.kbd .sheet button.primary:focus { background: var(--accent); border-color: 
   </div>
 </section>
 
+<section id="fan" role="tabpanel" aria-labelledby="tab-fan" hidden>
+<div class="settings fan-off" id="fanview">
+  <div class="settings-top">
+    <h2 data-i18n="fanTab">Fan</h2>
+    <div class="msg" id="fmsg" role="status" aria-live="polite"></div>
+    <label class="row headsw"><span data-i18n="fanEnabled">Enabled</span><input type="checkbox" id="fanon"></label>
+  </div>
+  <div class="fanbody">
+  <div class="banner warn" id="fother" role="status"></div>
+  <section class="group" aria-label="Temperatures" data-i18n-aria="fanTemps">
+    <div class="stats">
+      <div class="stat"><span class="k" data-i18n="fanSoc">SoC</span><b id="fsoc">–</b></div>
+      <div class="stat"><span class="k" data-i18n="fanCpu">CPU</span><b id="fcpu">–</b></div>
+      <div class="stat"><span class="k" data-i18n="fanM2">M.2 slot</span><b id="fm2">–</b></div>
+      <div class="stat"><span class="k" data-i18n="fanCur">Fan target</span><b id="fcur">–</b></div>
+    </div>
+    <div class="chart">
+      <div class="yax" id="fyax"></div>
+      <div class="plot">
+        <svg id="fchart" viewBox="0 0 600 200" preserveAspectRatio="none" role="img" aria-label="SoC temperature, last 10 minutes" data-i18n-aria="fanChart">
+          <defs><linearGradient id="ffill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="fill-top"/><stop offset="1" class="fill-bot"/></linearGradient></defs>
+          <g class="fgrid" id="fgrid"></g><rect class="hot" id="fhot" x="0" y="0" width="600" height="0"/><polygon class="spark-fill" id="farea"/>
+          <polyline class="spark-line" id="fline"/><line class="spark-target" id="ftarget" x1="0" x2="600" y1="0" y2="0"/>
+        </svg>
+        <span class="limit-tag" id="flimit" hidden></span><span class="nowdot" id="fnow" hidden></span>
+      </div>
+      <div class="xax"><span data-i18n="fanAgo10">10 min ago</span><span data-i18n="fanAgo5">5 min</span><span data-i18n="fanNow">now</span></div>
+      <div class="spark-legend"><span id="frange"></span><span><span class="flive" id="fevery"></span> <span class="tline" data-i18n="fanLimitLeg">limit</span></span></div>
+    </div>
+  </section>
+  <section class="group" aria-labelledby="g-ftarget">
+    <h3 id="g-ftarget" data-i18n="fanTarget">Target</h3>
+    <p class="ghint"><span data-i18n="fanTargetHint">The temperature the console's fan works to hold. Lower = cooler and louder.</span> <span class="applied" id="fapplied" role="status" aria-live="polite"></span></p>
+    <div class="presets" id="fpresets" role="radiogroup" aria-label="Presets" data-i18n-aria="fanPresets">
+      <button class="preset" type="button" role="radio" aria-checked="false" data-c="91"><svg class="pi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><b data-i18n="fanDefault">Default</b><span class="pv" id="fpv91">91 °C</span><span class="ps" data-i18n="fanDefaultSub">stock, never touched</span></button>
+      <button class="preset" type="button" role="radio" aria-checked="false" data-c="50"><svg class="pi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M20.7 7L3.3 17"/><path d="M9 4l3 2 3-2M9 20l3-2 3 2"/></svg><b data-i18n="fanMax">Max cooling</b><span class="pv">50 °C</span><span class="ps" data-i18n="fanMaxSub">minimal floor</span></button>
+      <button class="preset" type="button" role="radio" aria-checked="false" data-c="55"><svg class="pi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/></svg><b data-i18n="fanCool">Cool</b><span class="pv">55 °C</span></button>
+      <button class="preset" type="button" role="radio" aria-checked="false" data-c="65"><svg class="pi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M7 21h10M5 7h14"/><path d="M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z"/></svg><b data-i18n="fanBalanced">Balanced</b><span class="pv">65 °C</span></button>
+      <button class="preset" type="button" role="radio" aria-checked="false" data-c="75"><svg class="pi" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><b data-i18n="fanQuiet">Quiet</b><span class="pv">75 °C</span></button>
+    </div>
+    <div class="row"><span><span class="lbl" id="l-fcustom" data-i18n="fanCustom">Custom</span><span class="hint" data-i18n="fanCustomHint">50-80 °C, 1 °C steps. 81-90 is pointless (above that the default 91 applies anyway).</span></span>
+      <div class="stepper">
+        <button class="small" type="button" id="fminus" aria-label="1 °C cooler" data-i18n-aria="fanCooler">-</button>
+        <input type="range" id="fslider" min="50" max="80" step="1" value="75" aria-labelledby="l-fcustom">
+        <button class="small" type="button" id="fplus" aria-label="1 °C quieter" data-i18n-aria="fanQuieter">+</button>
+        <output id="fsval" for="fslider"></output>
+      </div></div>
+  </section>
+  <section class="group" aria-labelledby="g-fwhen">
+    <h3 id="g-fwhen" data-i18n="fanWhen">When</h3>
+    <div class="row"><span><span class="lbl" id="l-fscope" data-i18n="fanApply">Apply</span><span class="hint" data-i18n="fanApplyHint">In games: on each game start. Always: also at start-up and in the menu.</span></span>
+      <div class="segmented" id="fscope" role="group" aria-labelledby="l-fscope">
+        <button type="button" data-value="games" aria-pressed="true" data-i18n="fanInGames">In games</button><button type="button" data-value="always" aria-pressed="false" data-i18n="fanAlways">Always</button>
+      </div></div>
+    <label class="row"><span><span class="lbl" data-i18n="fanReapply">Re-apply every 15 s</span><span class="hint" data-i18n="fanReapplyHint">The console resets the target on app launch and resume.</span></span><input type="checkbox" id="f_fan_reapply"></label>
+    <label class="row"><span><span class="lbl" data-i18n="fanRestoreExit">Restore the default when a game exits</span><span class="hint" id="fexithint"></span></span><input type="checkbox" id="f_fan_restore_exit"></label>
+    <label class="row"><span><span class="lbl" data-i18n="fanRestoreStop">Restore on Stop</span><span class="hint" data-i18n="fanRestoreStopHint">When Kraken Mount stops, the stock value goes back. A reboot resets it as well.</span></span><input type="checkbox" id="f_fan_restore_stop"></label>
+    <label class="row"><span><span class="lbl" data-i18n="fanPerGame">Per-game targets</span><span class="hint" data-i18n="fanPerGameHint">A game below uses its own value instead of the one above.</span></span><input type="checkbox" id="f_fan_per_game"></label>
+  </section>
+  <section class="group off" aria-labelledby="g-fgames" id="fgames">
+    <h3 id="g-fgames" data-i18n="fanPerGame">Per-game targets</h3>
+    <p class="ghint" data-i18n="fanGamesHint">Games not listed use the target above.</p>
+    <div class="row" id="faddrow"><span class="lbl" id="faddlbl"></span>
+      <span class="addctl"><select id="faddgame" aria-label="Game" data-i18n-aria="fanGame"></select><select id="faddc" aria-label="Fan target" data-i18n-aria="fanCur"></select>
+      <button class="small primary" type="button" id="faddbtn"></button><button class="small" type="button" id="faddcancel" data-i18n="cancel" hidden>Cancel</button></span></div>
+    <div id="fgamerows"></div>
+  </section>
+  </div>
+</div>
+</section>
+
 <section id="settings" role="tabpanel" aria-labelledby="tab-settings" hidden>
   <form class="settings" id="sform" onsubmit="return false">
   <div class="settings-top">
@@ -1399,9 +1540,6 @@ html.kbd .sheet button.primary:focus { background: var(--accent); border-color: 
       <label class="row m-row" id="m-ng-row" hidden><span><span class="lbl" data-i18n="ngLbl">ampr-emu-ng</span>
         <span class="hint" id="m-ng-hint" data-i18n="ngHint">On: the game runs through ampr-emu-ng (an installed debug FPKG starts from its app.pkg, without the console's license check). Off: the console's own AMPR.</span></span>
         <input type="checkbox" id="m-ng"></label>
-      <label class="row m-row" id="m-overlay-row" hidden><span><span class="lbl" data-i18n="overlayLbl">Kraken Mount libraries</span>
-        <span class="hint" data-i18n="overlayHint">Turn off only for apps that bring their own system libraries (Playden titles): the game then runs without ampr-emu-ng and the bundled emulators.</span></span>
-        <input type="checkbox" id="m-overlay"></label>
       <div class="m-err" id="m-err"></div>
     </div>
     <div class="storage-line">
@@ -1495,8 +1633,8 @@ var MSG = {
     fCrash: 'Last crash', crashHint: 'The game crashed while running. That usually comes from the dump, ampr-emu-ng or the PlayGo stub, not the mount. Use Report when you open an issue.', report: 'Report',
     fBackport: 'Backport', yes: 'Yes', no: 'No', notBuilt: 'not built',
     playgoStub: 'PlayGo stub', playgoHint: 'Turn off if the game stays on a black screen; turn on if it asks to finish the download.',
-    overlayLbl: 'Kraken Mount libraries', overlayHint: 'Turn off only for apps that bring their own system libraries (Playden titles): the game then runs without ampr-emu-ng and the bundled emulators.',
     ngLbl: 'ampr-emu-ng', ngHint: 'On: the game runs through ampr-emu-ng (an installed debug FPKG starts from its app.pkg, without the console\'s license check). Off: the console\'s own AMPR.',
+    ngForcedHint: 'Always on: this installed game carries its own ampr emulator (fakelib/libSceAmpr.sprx inside its package) and runs only through ampr-emu-ng. To run it natively, rebuild the package without the fakelib folder and install it again.',
     ngFolderHint: 'Turn off if the game closes right after the ampr-emu-ng notice.',
     discTitle: 'Launch from the disc', discText: 'Retail copy: it starts only with its disc in the console, from the home screen. Kraken Mount cannot launch it.',
     szGame: 'Game', szDlc: 'DLC', szSave: 'Save', szCache: 'Cache',
@@ -1620,6 +1758,28 @@ var MSG = {
     fInstalledOn: 'Installed on',
     fAlsoFound: 'Also found',
     alsoFoundWhy: '(not mounted: installed copy wins)',
+    // Fan screen
+    fanTab: 'Fan', fanEnabled: 'Enabled', fanTemps: 'Temperatures',
+    fanSoc: 'SoC', fanCpu: 'CPU', fanM2: 'M.2 slot', fanCur: 'Fan target',
+    fanChart: 'SoC temperature, last 10 minutes', fanAgo10: '10 min ago', fanAgo5: '5 min', fanNow: 'now',
+    fanRange: 'SoC, last 10 min: {lo}-{hi} °C', fanEvery: 'every {n} s', fanLimitLeg: 'limit',
+    fanLimit: 'Limit {c} °C', fanLimitDef: 'Limit {c} °C (default)',
+    fanOther: 'Fan target is {cur} °C, not {mine} °C: something else changed it.',
+    fanTarget: 'Target', fanTargetHint: "The temperature the console's fan works to hold. Lower = cooler and louder.",
+    fanApplied: 'Applied: {c} °C ({name})', fanAppliedDef: 'Applied: default ({c} °C)', fanOff: 'Off: default ({c} °C)',
+    fanPresets: 'Presets', fanDefault: 'Default', fanDefaultSub: 'stock, never touched',
+    fanMax: 'Max cooling', fanMaxSub: 'minimal floor', fanCool: 'Cool', fanBalanced: 'Balanced', fanQuiet: 'Quiet',
+    fanCustom: 'Custom', fanCustomHint: '50-80 °C, 1 °C steps. 81-90 is pointless (above that the default 91 applies anyway).',
+    fanCooler: '1 °C cooler', fanQuieter: '1 °C quieter', fanStock: 'stock',
+    fanWhen: 'When', fanApply: 'Apply', fanApplyHint: 'In games: on each game start. Always: also at start-up and in the menu.',
+    fanInGames: 'In games', fanAlways: 'Always',
+    fanReapply: 'Re-apply every 15 s', fanReapplyHint: 'The console resets the target on app launch and resume.',
+    fanRestoreExit: 'Restore the default when a game exits', fanRestoreExitHint: 'Writes back {c} °C.',
+    fanRestoreStop: 'Restore on Stop', fanRestoreStopHint: 'When Kraken Mount stops, the stock value goes back. A reboot resets it as well.',
+    fanPerGame: 'Per-game targets', fanPerGameHint: 'A game below uses its own value instead of the one above.',
+    fanGamesHint: 'Games not listed use the target above.', fanGame: 'Game',
+    fanAddGame: 'Add a game', fanChangeGame: 'Change {name}', fanAdd: 'Add', fanSave: 'Save',
+    fanChange: 'Change', fanRemove: 'Remove',
   },
   ru: {
     screens: 'Разделы', library: 'Библиотека', settings: 'Настройки',
@@ -1660,8 +1820,8 @@ var MSG = {
     fCrash: 'Последний сбой', crashHint: 'Игра упала во время работы. Обычно причина в дампе, ampr-emu-ng или заглушке PlayGo, а не в монтировании. Нажмите «Отчёт», когда создаёте issue.', report: 'Отчёт',
     fBackport: 'Бэкпорт', yes: 'Да', no: 'Нет', notBuilt: 'не собран',
     playgoStub: 'Заглушка PlayGo', playgoHint: 'Выключите, если игра остаётся на чёрном экране; включите, если она просит завершить загрузку.',
-    overlayLbl: 'Библиотеки Kraken Mount', overlayHint: 'Выключайте только для приложений со своими системными библиотеками (тайтлы Playden): тогда игра запускается без ampr-emu-ng и встроенных эмуляторов.',
     ngLbl: 'ampr-emu-ng', ngHint: 'Вкл.: игра запускается через ampr-emu-ng (установленный debug FPKG стартует из своего app.pkg, без проверки лицензии консоли). Выкл.: собственный AMPR консоли.',
+    ngForcedHint: 'Всегда включено: эта установленная игра несёт свой эмулятор ampr (fakelib/libSceAmpr.sprx внутри пакета) и запускается только через ampr-emu-ng. Чтобы запускать её нативно, пересоберите пакет без папки fakelib и установите заново.',
     ngFolderHint: 'Выключите, если игра закрывается сразу после уведомления ampr-emu-ng.',
     discTitle: 'Запуск с диска', discText: 'Розничная копия: запускается только с диском в консоли, с главного экрана. Kraken Mount не может её запустить.',
     szGame: 'Игра', szDlc: 'DLC', szSave: 'Сохранения', szCache: 'Кеш',
@@ -1783,6 +1943,63 @@ var MSG = {
     fInstalledOn: 'Установлена на',
     fAlsoFound: 'Также найдено',
     alsoFoundWhy: '(не смонтировано: приоритет у установленной копии)',
+    // Fan screen
+    fanTab: 'Вентилятор',
+    fanEnabled: 'Включено',
+    fanTemps: 'Температуры',
+    fanSoc: 'SoC',
+    fanCpu: 'ЦП',
+    fanM2: 'Слот M.2',
+    fanCur: 'Цель вентилятора',
+    fanChart: 'Температура SoC за последние 10 минут',
+    fanAgo10: '10 мин назад',
+    fanAgo5: '5 мин',
+    fanNow: 'сейчас',
+    fanRange: 'SoC за 10 мин: {lo}-{hi} °C',
+    fanEvery: 'каждые {n} с',
+    fanLimitLeg: 'предел',
+    fanLimit: 'Предел {c} °C',
+    fanLimitDef: 'Предел {c} °C (по умолчанию)',
+    fanOther: 'Цель вентилятора {cur} °C, а не {mine} °C: её изменило что-то другое.',
+    fanTarget: 'Целевая температура',
+    fanTargetHint: 'Температура, которую старается держать вентилятор консоли. Ниже = прохладнее и громче.',
+    fanApplied: 'Применено: {c} °C ({name})',
+    fanAppliedDef: 'Применено: по умолчанию ({c} °C)',
+    fanOff: 'Выключено: по умолчанию ({c} °C)',
+    fanPresets: 'Пресеты',
+    fanDefault: 'По умолчанию',
+    fanDefaultSub: 'заводское, без изменений',
+    fanMax: 'Макс. охлаждение',
+    fanMaxSub: 'минимальный порог',
+    fanCool: 'Прохладно',
+    fanBalanced: 'Баланс',
+    fanQuiet: 'Тихо',
+    fanCustom: 'Своё',
+    fanCustomHint: '50-80 °C, шаг 1 °C. 81-90 не имеет смысла (выше всё равно действует значение по умолчанию 91).',
+    fanCooler: 'На 1 °C холоднее',
+    fanQuieter: 'На 1 °C тише',
+    fanStock: 'заводское',
+    fanWhen: 'Когда',
+    fanApply: 'Применять',
+    fanApplyHint: 'В играх: при каждом запуске игры. Всегда: также при старте и в меню.',
+    fanInGames: 'В играх',
+    fanAlways: 'Всегда',
+    fanReapply: 'Повторять каждые 15 с',
+    fanReapplyHint: 'Консоль сбрасывает цель при запуске приложений и выходе из режима покоя.',
+    fanRestoreExit: 'Возвращать значение по умолчанию при выходе из игры',
+    fanRestoreExitHint: 'Записывает {c} °C.',
+    fanRestoreStop: 'Возвращать при остановке',
+    fanRestoreStopHint: 'Когда Kraken Mount останавливается, возвращается заводское значение. Перезагрузка тоже его сбрасывает.',
+    fanPerGame: 'Цели для отдельных игр',
+    fanPerGameHint: 'Игра из списка ниже использует своё значение вместо общего.',
+    fanGamesHint: 'Игры не из списка используют общую цель.',
+    fanGame: 'Игра',
+    fanAddGame: 'Добавить игру',
+    fanChangeGame: 'Изменить {name}',
+    fanAdd: 'Добавить',
+    fanSave: 'Сохранить',
+    fanChange: 'Изменить',
+    fanRemove: 'Убрать',
   },
   zh: {
     screens: '页面', library: '游戏库', settings: '设置',
@@ -1823,8 +2040,8 @@ var MSG = {
     fCrash: '上次崩溃', crashHint: '游戏在运行时崩溃。原因通常是 dump、ampr-emu-ng 或 PlayGo 存根，而不是挂载。提交 issue 时请使用“报告”。', report: '报告',
     fBackport: '向下移植', yes: '是', no: '否', notBuilt: '未构建',
     playgoStub: 'PlayGo 存根', playgoHint: '如果游戏停留在黑屏，请关闭；如果游戏要求完成下载，请开启。',
-    overlayLbl: 'Kraken Mount 库', overlayHint: '仅对自带系统库的应用（Playden 游戏）关闭：关闭后游戏将在没有 ampr-emu-ng 和内置模拟器的情况下运行。',
     ngLbl: 'ampr-emu-ng', ngHint: '开启：游戏通过 ampr-emu-ng 运行（已安装的调试 FPKG 从其 app.pkg 启动，不经过主机的许可证检查）。关闭：使用主机自带的 AMPR。',
+    ngForcedHint: '始终开启：此已安装游戏自带 ampr 模拟器（包内的 fakelib/libSceAmpr.sprx），只能通过 ampr-emu-ng 运行。若要原生运行，请去掉 fakelib 文件夹重新打包并重新安装。',
     ngFolderHint: '如果游戏在 ampr-emu-ng 通知后立即关闭，请关闭。',
     discTitle: '从光盘启动', discText: '零售版副本：只能在主机中放入光盘后从主屏幕启动。Kraken Mount 无法启动它。',
     szGame: '游戏', szDlc: 'DLC', szSave: '存档', szCache: '缓存',
@@ -1946,6 +2163,63 @@ var MSG = {
     fInstalledOn: '安装位置',
     fAlsoFound: '另外找到',
     alsoFoundWhy: '（未挂载：已安装的副本优先）',
+    // Fan screen
+    fanTab: '风扇',
+    fanEnabled: '已启用',
+    fanTemps: '温度',
+    fanSoc: 'SoC',
+    fanCpu: 'CPU',
+    fanM2: 'M.2 插槽',
+    fanCur: '风扇目标',
+    fanChart: 'SoC 温度，最近 10 分钟',
+    fanAgo10: '10 分钟前',
+    fanAgo5: '5 分钟',
+    fanNow: '现在',
+    fanRange: 'SoC，最近 10 分钟：{lo}-{hi} °C',
+    fanEvery: '每 {n} 秒',
+    fanLimitLeg: '上限',
+    fanLimit: '上限 {c} °C',
+    fanLimitDef: '上限 {c} °C（默认）',
+    fanOther: '风扇目标为 {cur} °C，而不是 {mine} °C：已被其他程序修改。',
+    fanTarget: '目标',
+    fanTargetHint: '主机风扇尽力保持的温度。越低 = 越凉但越吵。',
+    fanApplied: '已应用：{c} °C（{name}）',
+    fanAppliedDef: '已应用：默认（{c} °C）',
+    fanOff: '已关闭：默认（{c} °C）',
+    fanPresets: '预设',
+    fanDefault: '默认',
+    fanDefaultSub: '出厂值，不做改动',
+    fanMax: '最强散热',
+    fanMaxSub: '最低下限',
+    fanCool: '凉爽',
+    fanBalanced: '均衡',
+    fanQuiet: '安静',
+    fanCustom: '自定义',
+    fanCustomHint: '50-80 °C，步长 1 °C。81-90 没有意义（高于此值时反正会使用默认的 91）。',
+    fanCooler: '降低 1 °C',
+    fanQuieter: '升高 1 °C（更安静）',
+    fanStock: '出厂值',
+    fanWhen: '时机',
+    fanApply: '应用',
+    fanApplyHint: '游戏中：每次启动游戏时。始终：启动时和主菜单中也应用。',
+    fanInGames: '游戏中',
+    fanAlways: '始终',
+    fanReapply: '每 15 秒重新应用',
+    fanReapplyHint: '主机在启动应用和从待机恢复时会重置目标。',
+    fanRestoreExit: '退出游戏时恢复默认值',
+    fanRestoreExitHint: '写回 {c} °C。',
+    fanRestoreStop: '停止时恢复',
+    fanRestoreStopHint: 'Kraken Mount 停止时恢复出厂值。重启主机也会重置。',
+    fanPerGame: '按游戏设置目标',
+    fanPerGameHint: '下方列出的游戏使用各自的值，而不是上面的值。',
+    fanGamesHint: '未列出的游戏使用上面的目标。',
+    fanGame: '游戏',
+    fanAddGame: '添加游戏',
+    fanChangeGame: '修改 {name}',
+    fanAdd: '添加',
+    fanSave: '保存',
+    fanChange: '修改',
+    fanRemove: '移除',
   },
   de: {
     screens: 'Bereiche', library: 'Bibliothek', settings: 'Einstellungen',
@@ -1986,8 +2260,8 @@ var MSG = {
     fCrash: 'Letzter Absturz', crashHint: 'Das Spiel ist während des Spielens abgestürzt. Meist liegt es am Dump, an ampr-emu-ng oder am PlayGo-Stub, nicht am Einbinden. Nutze „Bericht“, wenn du ein Issue eröffnest.', report: 'Bericht',
     fBackport: 'Backport', yes: 'Ja', no: 'Nein', notBuilt: 'nicht erstellt',
     playgoStub: 'PlayGo-Stub', playgoHint: 'Ausschalten, wenn das Spiel auf einem schwarzen Bildschirm bleibt; einschalten, wenn es verlangt, den Download abzuschließen.',
-    overlayLbl: 'Kraken Mount-Bibliotheken', overlayHint: 'Nur für Apps ausschalten, die eigene Systembibliotheken mitbringen (Playden-Titel): Das Spiel läuft dann ohne ampr-emu-ng und die mitgelieferten Emulatoren.',
     ngLbl: 'ampr-emu-ng', ngHint: 'An: Das Spiel läuft über ampr-emu-ng (eine installierte Debug-FPKG startet aus ihrer app.pkg, ohne die Lizenzprüfung der Konsole). Aus: das AMPR der Konsole.',
+    ngForcedHint: 'Immer an: Dieses installierte Spiel bringt einen eigenen ampr-Emulator mit (fakelib/libSceAmpr.sprx im Paket) und läuft nur über ampr-emu-ng. Für den nativen Start das Paket ohne den Ordner fakelib neu erstellen und erneut installieren.',
     ngFolderHint: 'Ausschalten, wenn sich das Spiel direkt nach dem ampr-emu-ng-Hinweis schließt.',
     discTitle: 'Von der Disc starten', discText: 'Retail-Kopie: Sie startet nur mit eingelegter Disc vom Startbildschirm. Kraken Mount kann sie nicht starten.',
     szGame: 'Spiel', szDlc: 'DLC', szSave: 'Spielstand', szCache: 'Cache',
@@ -2109,6 +2383,63 @@ var MSG = {
     fInstalledOn: 'Installiert auf',
     fAlsoFound: 'Auch gefunden',
     alsoFoundWhy: '(nicht eingehängt: die installierte Kopie hat Vorrang)',
+    // Fan screen
+    fanTab: 'Lüfter',
+    fanEnabled: 'Aktiviert',
+    fanTemps: 'Temperaturen',
+    fanSoc: 'SoC',
+    fanCpu: 'CPU',
+    fanM2: 'M.2-Steckplatz',
+    fanCur: 'Lüfterziel',
+    fanChart: 'SoC-Temperatur, letzte 10 Minuten',
+    fanAgo10: 'vor 10 Min.',
+    fanAgo5: '5 Min.',
+    fanNow: 'jetzt',
+    fanRange: 'SoC, letzte 10 Min.: {lo}-{hi} °C',
+    fanEvery: 'alle {n} s',
+    fanLimitLeg: 'Grenze',
+    fanLimit: 'Grenze {c} °C',
+    fanLimitDef: 'Grenze {c} °C (Standard)',
+    fanOther: 'Das Lüfterziel ist {cur} °C statt {mine} °C: Etwas anderes hat es geändert.',
+    fanTarget: 'Ziel',
+    fanTargetHint: 'Die Temperatur, die der Lüfter der Konsole zu halten versucht. Niedriger = kühler und lauter.',
+    fanApplied: 'Angewendet: {c} °C ({name})',
+    fanAppliedDef: 'Angewendet: Standard ({c} °C)',
+    fanOff: 'Aus: Standard ({c} °C)',
+    fanPresets: 'Voreinstellungen',
+    fanDefault: 'Standard',
+    fanDefaultSub: 'Werkswert, unverändert',
+    fanMax: 'Max. Kühlung',
+    fanMaxSub: 'niedrigste Grenze',
+    fanCool: 'Kühl',
+    fanBalanced: 'Ausgewogen',
+    fanQuiet: 'Leise',
+    fanCustom: 'Eigener Wert',
+    fanCustomHint: '50-80 °C in 1-°C-Schritten. 81-90 bringt nichts (darüber gilt ohnehin der Standard 91).',
+    fanCooler: '1 °C kühler',
+    fanQuieter: '1 °C leiser',
+    fanStock: 'Werkswert',
+    fanWhen: 'Wann',
+    fanApply: 'Anwenden',
+    fanApplyHint: 'In Spielen: bei jedem Spielstart. Immer: auch beim Start und im Menü.',
+    fanInGames: 'In Spielen',
+    fanAlways: 'Immer',
+    fanReapply: 'Alle 15 s erneut anwenden',
+    fanReapplyHint: 'Die Konsole setzt das Ziel beim Start einer App und beim Fortsetzen zurück.',
+    fanRestoreExit: 'Standard wiederherstellen, wenn ein Spiel endet',
+    fanRestoreExitHint: 'Schreibt {c} °C zurück.',
+    fanRestoreStop: 'Beim Beenden wiederherstellen',
+    fanRestoreStopHint: 'Wenn Kraken Mount beendet wird, kommt der Werkswert zurück. Ein Neustart setzt ihn ebenfalls zurück.',
+    fanPerGame: 'Ziele pro Spiel',
+    fanPerGameHint: 'Ein Spiel in der Liste unten nutzt seinen eigenen Wert statt des obigen.',
+    fanGamesHint: 'Nicht aufgeführte Spiele nutzen das obige Ziel.',
+    fanGame: 'Spiel',
+    fanAddGame: 'Spiel hinzufügen',
+    fanChangeGame: '{name} ändern',
+    fanAdd: 'Hinzufügen',
+    fanSave: 'Speichern',
+    fanChange: 'Ändern',
+    fanRemove: 'Entfernen',
   },
   es: {
     screens: 'Pantallas', library: 'Biblioteca', settings: 'Ajustes',
@@ -2149,8 +2480,8 @@ var MSG = {
     fCrash: 'Último cierre inesperado', crashHint: 'El juego falló mientras se ejecutaba. Suele deberse al dump, a ampr-emu-ng o al stub de PlayGo, no al montaje. Usa Informe al abrir un issue.', report: 'Informe',
     fBackport: 'Backport', yes: 'Sí', no: 'No', notBuilt: 'sin crear',
     playgoStub: 'Stub de PlayGo', playgoHint: 'Desactívalo si el juego se queda en pantalla negra; actívalo si pide terminar la descarga.',
-    overlayLbl: 'Bibliotecas de Kraken Mount', overlayHint: 'Desactívalo solo para apps que traen sus propias bibliotecas del sistema (títulos de Playden): el juego se ejecuta entonces sin ampr-emu-ng ni los emuladores incluidos.',
     ngLbl: 'ampr-emu-ng', ngHint: 'Activado: el juego se ejecuta con ampr-emu-ng (un FPKG de depuración instalado arranca desde su app.pkg, sin la comprobación de licencia de la consola). Desactivado: el AMPR de la propia consola.',
+    ngForcedHint: 'Siempre activado: este juego instalado trae su propio emulador ampr (fakelib/libSceAmpr.sprx dentro del paquete) y solo funciona con ampr-emu-ng. Para ejecutarlo de forma nativa, vuelve a crear el paquete sin la carpeta fakelib e instálalo de nuevo.',
     ngFolderHint: 'Desactívalo si el juego se cierra justo después del aviso de ampr-emu-ng.',
     discTitle: 'Inicia desde el disco', discText: 'Copia retail: solo arranca con su disco en la consola, desde la pantalla de inicio. Kraken Mount no puede iniciarla.',
     szGame: 'Juego', szDlc: 'DLC', szSave: 'Partidas', szCache: 'Caché',
@@ -2272,6 +2603,63 @@ var MSG = {
     fInstalledOn: 'Instalado en',
     fAlsoFound: 'También encontrado',
     alsoFoundWhy: '(sin montar: gana la copia instalada)',
+    // Fan screen
+    fanTab: 'Ventilador',
+    fanEnabled: 'Activado',
+    fanTemps: 'Temperaturas',
+    fanSoc: 'SoC',
+    fanCpu: 'CPU',
+    fanM2: 'Ranura M.2',
+    fanCur: 'Objetivo del ventilador',
+    fanChart: 'Temperatura del SoC, últimos 10 minutos',
+    fanAgo10: 'hace 10 min',
+    fanAgo5: '5 min',
+    fanNow: 'ahora',
+    fanRange: 'SoC, últimos 10 min: {lo}-{hi} °C',
+    fanEvery: 'cada {n} s',
+    fanLimitLeg: 'límite',
+    fanLimit: 'Límite {c} °C',
+    fanLimitDef: 'Límite {c} °C (predeterminado)',
+    fanOther: 'El objetivo del ventilador es {cur} °C, no {mine} °C: otra cosa lo cambió.',
+    fanTarget: 'Objetivo',
+    fanTargetHint: 'La temperatura que el ventilador de la consola intenta mantener. Más baja = más fresca y más ruidosa.',
+    fanApplied: 'Aplicado: {c} °C ({name})',
+    fanAppliedDef: 'Aplicado: predeterminado ({c} °C)',
+    fanOff: 'Desactivado: predeterminado ({c} °C)',
+    fanPresets: 'Preajustes',
+    fanDefault: 'Predeterminado',
+    fanDefaultSub: 'de fábrica, sin tocar',
+    fanMax: 'Refrigeración máx.',
+    fanMaxSub: 'límite mínimo',
+    fanCool: 'Fresco',
+    fanBalanced: 'Equilibrado',
+    fanQuiet: 'Silencioso',
+    fanCustom: 'Personalizado',
+    fanCustomHint: '50-80 °C, en pasos de 1 °C. 81-90 no tiene sentido (por encima se aplica igualmente el predeterminado 91).',
+    fanCooler: '1 °C más fresco',
+    fanQuieter: '1 °C más silencioso',
+    fanStock: 'de fábrica',
+    fanWhen: 'Cuándo',
+    fanApply: 'Aplicar',
+    fanApplyHint: 'En juegos: al iniciar cada juego. Siempre: también al arrancar y en el menú.',
+    fanInGames: 'En juegos',
+    fanAlways: 'Siempre',
+    fanReapply: 'Volver a aplicar cada 15 s',
+    fanReapplyHint: 'La consola restablece el objetivo al abrir una aplicación y al reanudar.',
+    fanRestoreExit: 'Restaurar el predeterminado al salir de un juego',
+    fanRestoreExitHint: 'Vuelve a escribir {c} °C.',
+    fanRestoreStop: 'Restaurar al detener',
+    fanRestoreStopHint: 'Cuando Kraken Mount se detiene, vuelve el valor de fábrica. Reiniciar también lo restablece.',
+    fanPerGame: 'Objetivos por juego',
+    fanPerGameHint: 'Un juego de la lista de abajo usa su propio valor en lugar del de arriba.',
+    fanGamesHint: 'Los juegos que no están en la lista usan el objetivo de arriba.',
+    fanGame: 'Juego',
+    fanAddGame: 'Añadir un juego',
+    fanChangeGame: 'Cambiar {name}',
+    fanAdd: 'Añadir',
+    fanSave: 'Guardar',
+    fanChange: 'Cambiar',
+    fanRemove: 'Quitar',
   },
   fr: {
     screens: 'Écrans', library: 'Bibliothèque', settings: 'Paramètres',
@@ -2312,8 +2700,8 @@ var MSG = {
     fCrash: 'Dernier plantage', crashHint: 'Le jeu a planté pendant l\'exécution. La cause est souvent le dump, ampr-emu-ng ou le stub PlayGo, pas le montage. Utilisez Rapport pour ouvrir une issue.', report: 'Rapport',
     fBackport: 'Backport', yes: 'Oui', no: 'Non', notBuilt: 'non créé',
     playgoStub: 'Stub PlayGo', playgoHint: "Désactivez-le si le jeu reste sur un écran noir ; activez-le s'il demande de terminer le téléchargement.",
-    overlayLbl: 'Bibliothèques Kraken Mount', overlayHint: "Désactivez-les uniquement pour les apps qui apportent leurs propres bibliothèques système (titres Playden) : le jeu tourne alors sans ampr-emu-ng ni les émulateurs fournis.",
     ngLbl: 'ampr-emu-ng', ngHint: 'Activé : le jeu passe par ampr-emu-ng (un FPKG de débogage installé démarre depuis son app.pkg, sans la vérification de licence de la console). Désactivé : l\'AMPR de la console.',
+    ngForcedHint: 'Toujours activé : ce jeu installé embarque son propre émulateur ampr (fakelib/libSceAmpr.sprx dans son paquet) et ne fonctionne qu\'avec ampr-emu-ng. Pour le lancer en natif, recréez le paquet sans le dossier fakelib et réinstallez-le.',
     ngFolderHint: 'Désactivez-le si le jeu se ferme juste après la notification ampr-emu-ng.',
     discTitle: 'Lancer depuis le disque', discText: 'Copie retail : elle ne démarre qu\'avec son disque dans la console, depuis l\'écran d\'accueil. Kraken Mount ne peut pas la lancer.',
     szGame: 'Jeu', szDlc: 'DLC', szSave: 'Sauvegarde', szCache: 'Cache',
@@ -2435,6 +2823,63 @@ var MSG = {
     fInstalledOn: 'Installé sur',
     fAlsoFound: 'Trouvé aussi',
     alsoFoundWhy: '(non monté : la copie installée l\'emporte)',
+    // Fan screen
+    fanTab: 'Ventilateur',
+    fanEnabled: 'Activé',
+    fanTemps: 'Températures',
+    fanSoc: 'SoC',
+    fanCpu: 'CPU',
+    fanM2: 'Emplacement M.2',
+    fanCur: 'Cible du ventilateur',
+    fanChart: 'Température du SoC, 10 dernières minutes',
+    fanAgo10: 'il y a 10 min',
+    fanAgo5: '5 min',
+    fanNow: 'maintenant',
+    fanRange: 'SoC, 10 dernières min : {lo}-{hi} °C',
+    fanEvery: 'toutes les {n} s',
+    fanLimitLeg: 'limite',
+    fanLimit: 'Limite {c} °C',
+    fanLimitDef: 'Limite {c} °C (par défaut)',
+    fanOther: "La cible du ventilateur est {cur} °C, pas {mine} °C : quelque chose d'autre l'a changée.",
+    fanTarget: 'Cible',
+    fanTargetHint: 'La température que le ventilateur de la console cherche à maintenir. Plus bas = plus frais et plus bruyant.',
+    fanApplied: 'Appliqué : {c} °C ({name})',
+    fanAppliedDef: 'Appliqué : par défaut ({c} °C)',
+    fanOff: 'Désactivé : par défaut ({c} °C)',
+    fanPresets: 'Préréglages',
+    fanDefault: 'Par défaut',
+    fanDefaultSub: "d'usine, jamais modifié",
+    fanMax: 'Refroidissement max',
+    fanMaxSub: 'plancher minimal',
+    fanCool: 'Frais',
+    fanBalanced: 'Équilibré',
+    fanQuiet: 'Silencieux',
+    fanCustom: 'Personnalisé',
+    fanCustomHint: "50-80 °C, par pas de 1 °C. 81-90 ne sert à rien (au-delà, la valeur par défaut 91 s'applique de toute façon).",
+    fanCooler: '1 °C plus frais',
+    fanQuieter: '1 °C plus silencieux',
+    fanStock: "d'usine",
+    fanWhen: 'Quand',
+    fanApply: 'Appliquer',
+    fanApplyHint: "En jeu : à chaque lancement d'un jeu. Toujours : aussi au démarrage et dans le menu.",
+    fanInGames: 'En jeu',
+    fanAlways: 'Toujours',
+    fanReapply: 'Réappliquer toutes les 15 s',
+    fanReapplyHint: "La console réinitialise la cible au lancement d'une application et à la reprise.",
+    fanRestoreExit: 'Rétablir la valeur par défaut quand un jeu se ferme',
+    fanRestoreExitHint: 'Réécrit {c} °C.',
+    fanRestoreStop: "Rétablir à l'arrêt",
+    fanRestoreStopHint: "Quand Kraken Mount s'arrête, la valeur d'usine revient. Un redémarrage la rétablit aussi.",
+    fanPerGame: 'Cibles par jeu',
+    fanPerGameHint: 'Un jeu de la liste ci-dessous utilise sa propre valeur au lieu de celle du dessus.',
+    fanGamesHint: 'Les jeux non listés utilisent la cible ci-dessus.',
+    fanGame: 'Jeu',
+    fanAddGame: 'Ajouter un jeu',
+    fanChangeGame: 'Modifier {name}',
+    fanAdd: 'Ajouter',
+    fanSave: 'Enregistrer',
+    fanChange: 'Modifier',
+    fanRemove: 'Retirer',
   },
   ja: {
     screens: '画面', library: 'ライブラリ', settings: '設定',
@@ -2475,8 +2920,8 @@ var MSG = {
     fCrash: '最後のクラッシュ', crashHint: 'ゲームが実行中にクラッシュしました。原因は多くの場合ダンプ、ampr-emu-ng、PlayGo スタブで、マウントではありません。issue を作るときは「レポート」を使ってください。', report: 'レポート',
     fBackport: 'バックポート', yes: 'はい', no: 'いいえ', notBuilt: '未作成',
     playgoStub: 'PlayGo スタブ', playgoHint: 'ゲームが黒い画面のままならオフに、ダウンロードの完了を求められたらオンにします。',
-    overlayLbl: 'Kraken Mount のライブラリ', overlayHint: '独自のシステムライブラリを持つアプリ（Playden のタイトル）の場合のみオフにします。オフにするとゲームは ampr-emu-ng と同梱のエミュレーターなしで動作します。',
     ngLbl: 'ampr-emu-ng', ngHint: 'オン：ゲームは ampr-emu-ng で動作します（インストール済みのデバッグ FPKG は本体のライセンス確認なしに app.pkg から起動します）。オフ：本体の AMPR を使います。',
+    ngForcedHint: '常にオン：このインストール済みゲームは独自の ampr エミュレーター（パッケージ内の fakelib/libSceAmpr.sprx）を含むため、ampr-emu-ng でのみ動作します。ネイティブで動かすには、fakelib フォルダーを除いてパッケージを作り直し、再インストールしてください。',
     ngFolderHint: 'ampr-emu-ng の通知の直後にゲームが終了する場合はオフにします。',
     discTitle: 'ディスクから起動', discText: '製品版のコピーです。ディスクを本体に入れた状態でホーム画面からのみ起動できます。Kraken Mount からは起動できません。',
     szGame: 'ゲーム', szDlc: 'DLC', szSave: 'セーブ', szCache: 'キャッシュ',
@@ -2598,6 +3043,63 @@ var MSG = {
     fInstalledOn: 'インストール先',
     fAlsoFound: '他にも検出',
     alsoFoundWhy: '（未マウント：インストール済みのコピーが優先）',
+    // Fan screen
+    fanTab: 'ファン',
+    fanEnabled: '有効',
+    fanTemps: '温度',
+    fanSoc: 'SoC',
+    fanCpu: 'CPU',
+    fanM2: 'M.2 スロット',
+    fanCur: 'ファン目標',
+    fanChart: 'SoC 温度（過去 10 分）',
+    fanAgo10: '10 分前',
+    fanAgo5: '5 分',
+    fanNow: '現在',
+    fanRange: 'SoC（過去 10 分）: {lo}-{hi} °C',
+    fanEvery: '{n} 秒ごと',
+    fanLimitLeg: '上限',
+    fanLimit: '上限 {c} °C',
+    fanLimitDef: '上限 {c} °C（既定）',
+    fanOther: 'ファン目標が {mine} °C ではなく {cur} °C です: 別の何かが変更しました。',
+    fanTarget: '目標',
+    fanTargetHint: '本体のファンが保とうとする温度。低いほど涼しく、うるさくなります。',
+    fanApplied: '適用中: {c} °C（{name}）',
+    fanAppliedDef: '適用中: 既定（{c} °C）',
+    fanOff: 'オフ: 既定（{c} °C）',
+    fanPresets: 'プリセット',
+    fanDefault: '既定',
+    fanDefaultSub: '工場出荷値、変更なし',
+    fanMax: '最大冷却',
+    fanMaxSub: '最低下限',
+    fanCool: '冷却重視',
+    fanBalanced: 'バランス',
+    fanQuiet: '静音',
+    fanCustom: 'カスタム',
+    fanCustomHint: '50-80 °C、1 °C 刻み。81-90 は無意味です（それより上ではどのみち既定の 91 が使われます）。',
+    fanCooler: '1 °C 下げる',
+    fanQuieter: '1 °C 上げる',
+    fanStock: '工場出荷値',
+    fanWhen: 'タイミング',
+    fanApply: '適用',
+    fanApplyHint: 'ゲーム中: ゲームを起動するたび。常に: 起動時とメニューでも。',
+    fanInGames: 'ゲーム中',
+    fanAlways: '常に',
+    fanReapply: '15 秒ごとに再適用',
+    fanReapplyHint: '本体はアプリの起動時とレストからの復帰時に目標をリセットします。',
+    fanRestoreExit: 'ゲーム終了時に既定値に戻す',
+    fanRestoreExitHint: '{c} °C を書き戻します。',
+    fanRestoreStop: '停止時に戻す',
+    fanRestoreStopHint: 'Kraken Mount の停止時に工場出荷値に戻します。再起動でもリセットされます。',
+    fanPerGame: 'ゲームごとの目標',
+    fanPerGameHint: '下の一覧にあるゲームは、上の値の代わりに個別の値を使います。',
+    fanGamesHint: '一覧にないゲームは上の目標を使います。',
+    fanGame: 'ゲーム',
+    fanAddGame: 'ゲームを追加',
+    fanChangeGame: '{name} を変更',
+    fanAdd: '追加',
+    fanSave: '保存',
+    fanChange: '変更',
+    fanRemove: '削除',
   },
   pt: {
     screens: 'Telas', library: 'Biblioteca', settings: 'Configurações',
@@ -2638,8 +3140,8 @@ var MSG = {
     fCrash: 'Última falha', crashHint: 'O jogo falhou durante a execução. Geralmente a causa é o dump, o ampr-emu-ng ou o stub do PlayGo, não a montagem. Use Relatório ao abrir uma issue.', report: 'Relatório',
     fBackport: 'Backport', yes: 'Sim', no: 'Não', notBuilt: 'não criado',
     playgoStub: 'Stub do PlayGo', playgoHint: 'Desligue se o jogo ficar na tela preta; ligue se ele pedir para concluir o download.',
-    overlayLbl: 'Bibliotecas do Kraken Mount', overlayHint: 'Desligue só para apps que trazem as próprias bibliotecas do sistema (títulos do Playden): o jogo então roda sem o ampr-emu-ng e os emuladores incluídos.',
     ngLbl: 'ampr-emu-ng', ngHint: 'Ligado: o jogo roda pelo ampr-emu-ng (um FPKG de depuração instalado inicia a partir do seu app.pkg, sem a verificação de licença do console). Desligado: o AMPR do próprio console.',
+    ngForcedHint: 'Sempre ligado: este jogo instalado traz o próprio emulador ampr (fakelib/libSceAmpr.sprx dentro do pacote) e só roda pelo ampr-emu-ng. Para rodar de forma nativa, recrie o pacote sem a pasta fakelib e instale-o de novo.',
     ngFolderHint: 'Desligue se o jogo fechar logo após o aviso do ampr-emu-ng.',
     discTitle: 'Inicie pelo disco', discText: 'Cópia retail: só inicia com o disco no console, pela tela inicial. O Kraken Mount não consegue iniciá-la.',
     szGame: 'Jogo', szDlc: 'DLC', szSave: 'Salvamento', szCache: 'Cache',
@@ -2761,6 +3263,63 @@ var MSG = {
     fInstalledOn: 'Instalado em',
     fAlsoFound: 'Também encontrado',
     alsoFoundWhy: '(não montado: a cópia instalada tem prioridade)',
+    // Fan screen
+    fanTab: 'Ventilador',
+    fanEnabled: 'Ativado',
+    fanTemps: 'Temperaturas',
+    fanSoc: 'SoC',
+    fanCpu: 'CPU',
+    fanM2: 'Slot M.2',
+    fanCur: 'Alvo do ventilador',
+    fanChart: 'Temperatura do SoC, últimos 10 minutos',
+    fanAgo10: 'há 10 min',
+    fanAgo5: '5 min',
+    fanNow: 'agora',
+    fanRange: 'SoC, últimos 10 min: {lo}-{hi} °C',
+    fanEvery: 'a cada {n} s',
+    fanLimitLeg: 'limite',
+    fanLimit: 'Limite {c} °C',
+    fanLimitDef: 'Limite {c} °C (padrão)',
+    fanOther: 'O alvo do ventilador é {cur} °C, não {mine} °C: outra coisa o alterou.',
+    fanTarget: 'Alvo',
+    fanTargetHint: 'A temperatura que o ventilador do console tenta manter. Mais baixa = mais fresco e mais barulhento.',
+    fanApplied: 'Aplicado: {c} °C ({name})',
+    fanAppliedDef: 'Aplicado: padrão ({c} °C)',
+    fanOff: 'Desativado: padrão ({c} °C)',
+    fanPresets: 'Predefinições',
+    fanDefault: 'Padrão',
+    fanDefaultSub: 'de fábrica, sem alteração',
+    fanMax: 'Resfriamento máx.',
+    fanMaxSub: 'piso mínimo',
+    fanCool: 'Fresco',
+    fanBalanced: 'Equilibrado',
+    fanQuiet: 'Silencioso',
+    fanCustom: 'Personalizado',
+    fanCustomHint: '50-80 °C, em passos de 1 °C. 81-90 não faz sentido (acima disso o padrão 91 vale de qualquer forma).',
+    fanCooler: '1 °C mais fresco',
+    fanQuieter: '1 °C mais silencioso',
+    fanStock: 'de fábrica',
+    fanWhen: 'Quando',
+    fanApply: 'Aplicar',
+    fanApplyHint: 'Em jogos: a cada início de jogo. Sempre: também na inicialização e no menu.',
+    fanInGames: 'Em jogos',
+    fanAlways: 'Sempre',
+    fanReapply: 'Reaplicar a cada 15 s',
+    fanReapplyHint: 'O console redefine o alvo ao abrir um app e ao retomar.',
+    fanRestoreExit: 'Restaurar o padrão quando um jogo fecha',
+    fanRestoreExitHint: 'Grava {c} °C de volta.',
+    fanRestoreStop: 'Restaurar ao parar',
+    fanRestoreStopHint: 'Quando o Kraken Mount para, o valor de fábrica volta. Reiniciar também o redefine.',
+    fanPerGame: 'Alvos por jogo',
+    fanPerGameHint: 'Um jogo da lista abaixo usa o próprio valor em vez do de cima.',
+    fanGamesHint: 'Jogos fora da lista usam o alvo de cima.',
+    fanGame: 'Jogo',
+    fanAddGame: 'Adicionar um jogo',
+    fanChangeGame: 'Alterar {name}',
+    fanAdd: 'Adicionar',
+    fanSave: 'Salvar',
+    fanChange: 'Alterar',
+    fanRemove: 'Remover',
   },
   it: {
     screens: 'Schermate', library: 'Libreria', settings: 'Impostazioni',
@@ -2801,8 +3360,8 @@ var MSG = {
     fCrash: 'Ultimo crash', crashHint: 'Il gioco è andato in crash durante l\'esecuzione. Di solito la causa è il dump, ampr-emu-ng o lo stub PlayGo, non il montaggio. Usa Report quando apri una issue.', report: 'Report',
     fBackport: 'Backport', yes: 'Sì', no: 'No', notBuilt: 'non creata',
     playgoStub: 'Stub PlayGo', playgoHint: 'Disattivalo se il gioco resta su schermo nero; attivalo se chiede di completare il download.',
-    overlayLbl: 'Librerie di Kraken Mount', overlayHint: 'Disattivale solo per le app che portano le proprie librerie di sistema (titoli Playden): il gioco gira allora senza ampr-emu-ng e gli emulatori inclusi.',
     ngLbl: 'ampr-emu-ng', ngHint: 'Attivo: il gioco usa ampr-emu-ng (un FPKG di debug installato si avvia dal suo app.pkg, senza il controllo della licenza della console). Disattivo: l\'AMPR della console.',
+    ngForcedHint: 'Sempre attivo: questo gioco installato include un proprio emulatore ampr (fakelib/libSceAmpr.sprx nel pacchetto) e funziona solo con ampr-emu-ng. Per avviarlo in modo nativo, ricrea il pacchetto senza la cartella fakelib e reinstallalo.',
     ngFolderHint: 'Disattivalo se il gioco si chiude subito dopo l\'avviso di ampr-emu-ng.',
     discTitle: 'Avvia dal disco', discText: 'Copia retail: si avvia solo con il disco nella console, dalla schermata Home. Kraken Mount non può avviarla.',
     szGame: 'Gioco', szDlc: 'DLC', szSave: 'Salvataggi', szCache: 'Cache',
@@ -2924,6 +3483,63 @@ var MSG = {
     fInstalledOn: 'Installato su',
     fAlsoFound: 'Trovato anche',
     alsoFoundWhy: '(non montato: vince la copia installata)',
+    // Fan screen
+    fanTab: 'Ventola',
+    fanEnabled: 'Attivato',
+    fanTemps: 'Temperature',
+    fanSoc: 'SoC',
+    fanCpu: 'CPU',
+    fanM2: 'Slot M.2',
+    fanCur: 'Obiettivo ventola',
+    fanChart: 'Temperatura del SoC, ultimi 10 minuti',
+    fanAgo10: '10 min fa',
+    fanAgo5: '5 min',
+    fanNow: 'ora',
+    fanRange: 'SoC, ultimi 10 min: {lo}-{hi} °C',
+    fanEvery: 'ogni {n} s',
+    fanLimitLeg: 'limite',
+    fanLimit: 'Limite {c} °C',
+    fanLimitDef: 'Limite {c} °C (predefinito)',
+    fanOther: "L'obiettivo della ventola è {cur} °C, non {mine} °C: qualcos'altro lo ha cambiato.",
+    fanTarget: 'Obiettivo',
+    fanTargetHint: 'La temperatura che la ventola della console cerca di mantenere. Più bassa = più fresca e più rumorosa.',
+    fanApplied: 'Applicato: {c} °C ({name})',
+    fanAppliedDef: 'Applicato: predefinito ({c} °C)',
+    fanOff: 'Disattivato: predefinito ({c} °C)',
+    fanPresets: 'Preimpostazioni',
+    fanDefault: 'Predefinito',
+    fanDefaultSub: 'di fabbrica, mai toccato',
+    fanMax: 'Raffreddamento max',
+    fanMaxSub: 'soglia minima',
+    fanCool: 'Fresco',
+    fanBalanced: 'Bilanciato',
+    fanQuiet: 'Silenzioso',
+    fanCustom: 'Personalizzato',
+    fanCustomHint: '50-80 °C, a passi di 1 °C. 81-90 non serve (oltre si applica comunque il predefinito 91).',
+    fanCooler: '1 °C più fresco',
+    fanQuieter: '1 °C più silenzioso',
+    fanStock: 'di fabbrica',
+    fanWhen: 'Quando',
+    fanApply: 'Applica',
+    fanApplyHint: "Nei giochi: a ogni avvio di un gioco. Sempre: anche all'avvio e nel menu.",
+    fanInGames: 'Nei giochi',
+    fanAlways: 'Sempre',
+    fanReapply: 'Riapplica ogni 15 s',
+    fanReapplyHint: "La console reimposta l'obiettivo all'avvio di un'app e alla ripresa.",
+    fanRestoreExit: 'Ripristina il predefinito quando un gioco termina',
+    fanRestoreExitHint: 'Riscrive {c} °C.',
+    fanRestoreStop: "Ripristina all'arresto",
+    fanRestoreStopHint: 'Quando Kraken Mount si arresta, torna il valore di fabbrica. Anche un riavvio lo ripristina.',
+    fanPerGame: 'Obiettivi per gioco',
+    fanPerGameHint: 'Un gioco della lista sotto usa il proprio valore invece di quello sopra.',
+    fanGamesHint: "I giochi non in elenco usano l'obiettivo sopra.",
+    fanGame: 'Gioco',
+    fanAddGame: 'Aggiungi un gioco',
+    fanChangeGame: 'Modifica {name}',
+    fanAdd: 'Aggiungi',
+    fanSave: 'Salva',
+    fanChange: 'Modifica',
+    fanRemove: 'Rimuovi',
   },
   ko: {
     screens: '화면', library: '라이브러리', settings: '설정',
@@ -2964,8 +3580,8 @@ var MSG = {
     fCrash: '마지막 충돌', crashHint: '게임이 실행 중에 충돌했습니다. 원인은 보통 덤프, ampr-emu-ng 또는 PlayGo 스텁이며 마운트가 아닙니다. issue를 열 때 \'보고서\'를 사용하세요.', report: '보고서',
     fBackport: '백포트', yes: '예', no: '아니요', notBuilt: '생성 안 됨',
     playgoStub: 'PlayGo 스텁', playgoHint: '게임이 검은 화면에서 멈추면 끄고, 다운로드를 완료하라고 하면 켜세요.',
-    overlayLbl: 'Kraken Mount 라이브러리', overlayHint: '자체 시스템 라이브러리를 포함한 앱(Playden 타이틀)에서만 끄세요. 끄면 게임이 ampr-emu-ng와 내장 에뮬레이터 없이 실행됩니다.',
     ngLbl: 'ampr-emu-ng', ngHint: '켜면 게임이 ampr-emu-ng로 실행됩니다(설치된 디버그 FPKG는 콘솔의 라이선스 확인 없이 app.pkg에서 시작). 끄면 콘솔 자체 AMPR을 사용합니다.',
+    ngForcedHint: '항상 켜짐: 이 설치된 게임은 자체 ampr 에뮬레이터(패키지 안의 fakelib/libSceAmpr.sprx)를 포함하므로 ampr-emu-ng로만 실행됩니다. 네이티브로 실행하려면 fakelib 폴더를 빼고 패키지를 다시 만든 뒤 다시 설치하세요.',
     ngFolderHint: 'ampr-emu-ng 알림 직후 게임이 종료되면 끄세요.',
     discTitle: '디스크로 실행', discText: '정식판 사본: 콘솔에 디스크를 넣은 상태에서 홈 화면으로만 실행됩니다. Kraken Mount로는 실행할 수 없습니다.',
     szGame: '게임', szDlc: 'DLC', szSave: '세이브', szCache: '캐시',
@@ -3087,6 +3703,63 @@ var MSG = {
     fInstalledOn: '설치 위치',
     fAlsoFound: '추가로 발견',
     alsoFoundWhy: '(마운트 안 됨: 설치된 사본이 우선)',
+    // Fan screen
+    fanTab: '팬',
+    fanEnabled: '사용',
+    fanTemps: '온도',
+    fanSoc: 'SoC',
+    fanCpu: 'CPU',
+    fanM2: 'M.2 슬롯',
+    fanCur: '팬 목표',
+    fanChart: 'SoC 온도, 최근 10분',
+    fanAgo10: '10분 전',
+    fanAgo5: '5분',
+    fanNow: '지금',
+    fanRange: 'SoC, 최근 10분: {lo}-{hi} °C',
+    fanEvery: '{n}초마다',
+    fanLimitLeg: '한도',
+    fanLimit: '한도 {c} °C',
+    fanLimitDef: '한도 {c} °C (기본값)',
+    fanOther: '팬 목표가 {mine} °C가 아니라 {cur} °C입니다: 다른 무언가가 변경했습니다.',
+    fanTarget: '목표',
+    fanTargetHint: '콘솔 팬이 유지하려는 온도입니다. 낮을수록 더 시원하고 더 시끄럽습니다.',
+    fanApplied: '적용됨: {c} °C ({name})',
+    fanAppliedDef: '적용됨: 기본값 ({c} °C)',
+    fanOff: '꺼짐: 기본값 ({c} °C)',
+    fanPresets: '프리셋',
+    fanDefault: '기본값',
+    fanDefaultSub: '공장 값, 변경 안 함',
+    fanMax: '최대 냉각',
+    fanMaxSub: '최저 하한',
+    fanCool: '시원하게',
+    fanBalanced: '균형',
+    fanQuiet: '조용하게',
+    fanCustom: '사용자 지정',
+    fanCustomHint: '50-80 °C, 1 °C 단위. 81-90은 의미가 없습니다(그 이상은 어차피 기본값 91이 적용됨).',
+    fanCooler: '1 °C 더 시원하게',
+    fanQuieter: '1 °C 더 조용하게',
+    fanStock: '공장 값',
+    fanWhen: '시점',
+    fanApply: '적용',
+    fanApplyHint: '게임 중: 게임을 시작할 때마다. 항상: 시작 시와 메뉴에서도.',
+    fanInGames: '게임 중',
+    fanAlways: '항상',
+    fanReapply: '15초마다 다시 적용',
+    fanReapplyHint: '콘솔은 앱을 실행하거나 휴식 모드에서 복귀할 때 목표를 초기화합니다.',
+    fanRestoreExit: '게임 종료 시 기본값으로 복원',
+    fanRestoreExitHint: '{c} °C를 다시 씁니다.',
+    fanRestoreStop: '중지 시 복원',
+    fanRestoreStopHint: 'Kraken Mount가 중지되면 공장 값으로 돌아갑니다. 재부팅해도 초기화됩니다.',
+    fanPerGame: '게임별 목표',
+    fanPerGameHint: '아래 목록의 게임은 위의 값 대신 자체 값을 사용합니다.',
+    fanGamesHint: '목록에 없는 게임은 위의 목표를 사용합니다.',
+    fanGame: '게임',
+    fanAddGame: '게임 추가',
+    fanChangeGame: '{name} 변경',
+    fanAdd: '추가',
+    fanSave: '저장',
+    fanChange: '변경',
+    fanRemove: '제거',
   },
   ar: {
     screens: 'الأقسام', library: 'المكتبة', settings: 'الإعدادات',
@@ -3127,8 +3800,8 @@ var MSG = {
     fCrash: 'آخر تعطّل', crashHint: 'تعطّلت اللعبة أثناء التشغيل. السبب عادةً النسخة (dump) أو ampr-emu-ng أو بديل PlayGo، وليس التحميل. استخدم «تقرير» عند فتح issue.', report: 'تقرير',
     fBackport: 'الباكبورت', yes: 'نعم', no: 'لا', notBuilt: 'لم تُنشأ',
     playgoStub: 'بديل PlayGo', playgoHint: 'أوقفه إذا بقيت اللعبة على شاشة سوداء، وشغّله إذا طلبت إكمال التنزيل.',
-    overlayLbl: 'مكتبات Kraken Mount', overlayHint: 'أوقفها فقط للتطبيقات التي تأتي بمكتبات النظام الخاصة بها (عناوين Playden): عندها تعمل اللعبة بدون ampr-emu-ng والمحاكيات المرفقة.',
     ngLbl: 'ampr-emu-ng', ngHint: 'عند التشغيل: تعمل اللعبة عبر ampr-emu-ng (تبدأ حزمة FPKG التجريبية المثبّتة من ملف app.pkg الخاص بها دون فحص ترخيص الجهاز). عند الإيقاف: نظام AMPR الخاص بالجهاز.',
+    ngForcedHint: 'مفعّل دائمًا: هذه اللعبة المثبّتة تحمل محاكي ampr خاصًا بها (fakelib/libSceAmpr.sprx داخل الحزمة) ولا تعمل إلا عبر ampr-emu-ng. لتشغيلها أصليًا، أعد بناء الحزمة بدون مجلد fakelib ثم ثبّتها من جديد.',
     ngFolderHint: 'أوقفه إذا أُغلقت اللعبة مباشرةً بعد إشعار ampr-emu-ng.',
     discTitle: 'شغّلها من القرص', discText: 'نسخة تجارية: لا تعمل إلا وقرصها في الجهاز، من الشاشة الرئيسية. لا يستطيع Kraken Mount تشغيلها.',
     szGame: 'اللعبة', szDlc: 'DLC', szSave: 'الحفظ', szCache: 'الذاكرة المؤقتة',
@@ -3250,6 +3923,63 @@ var MSG = {
     fInstalledOn: 'مثبّتة على',
     fAlsoFound: 'وُجدت أيضاً',
     alsoFoundWhy: '(غير مركّبة: النسخة المثبّتة لها الأولوية)',
+    // Fan screen
+    fanTab: 'المروحة',
+    fanEnabled: 'مفعّل',
+    fanTemps: 'درجات الحرارة',
+    fanSoc: 'SoC',
+    fanCpu: 'المعالج',
+    fanM2: 'منفذ M.2',
+    fanCur: 'هدف المروحة',
+    fanChart: 'حرارة SoC، آخر 10 دقائق',
+    fanAgo10: 'قبل 10 د',
+    fanAgo5: '5 د',
+    fanNow: 'الآن',
+    fanRange: 'SoC، آخر 10 د: {lo}-{hi} °C',
+    fanEvery: 'كل {n} ث',
+    fanLimitLeg: 'الحد',
+    fanLimit: 'الحد {c} °C',
+    fanLimitDef: 'الحد {c} °C (الافتراضي)',
+    fanOther: 'هدف المروحة {cur} °C وليس {mine} °C: شيء آخر غيّره.',
+    fanTarget: 'الهدف',
+    fanTargetHint: 'درجة الحرارة التي تسعى مروحة الجهاز للحفاظ عليها. أقل = أبرد وأعلى صوتاً.',
+    fanApplied: 'مطبّق: {c} °C ({name})',
+    fanAppliedDef: 'مطبّق: الافتراضي ({c} °C)',
+    fanOff: 'متوقف: الافتراضي ({c} °C)',
+    fanPresets: 'الإعدادات المسبقة',
+    fanDefault: 'الافتراضي',
+    fanDefaultSub: 'قيمة المصنع، دون تغيير',
+    fanMax: 'أقصى تبريد',
+    fanMaxSub: 'أدنى حد',
+    fanCool: 'بارد',
+    fanBalanced: 'متوازن',
+    fanQuiet: 'هادئ',
+    fanCustom: 'مخصص',
+    fanCustomHint: '50-80 °C بخطوات 1 °C. القيم 81-90 بلا فائدة (فوقها تُطبَّق القيمة الافتراضية 91 على أي حال).',
+    fanCooler: 'أبرد بـ 1 °C',
+    fanQuieter: 'أهدأ بـ 1 °C',
+    fanStock: 'قيمة المصنع',
+    fanWhen: 'متى',
+    fanApply: 'التطبيق',
+    fanApplyHint: 'في الألعاب: عند كل تشغيل للعبة. دائماً: أيضاً عند بدء التشغيل وفي القائمة.',
+    fanInGames: 'في الألعاب',
+    fanAlways: 'دائماً',
+    fanReapply: 'إعادة التطبيق كل 15 ث',
+    fanReapplyHint: 'يعيد الجهاز ضبط الهدف عند تشغيل تطبيق وعند الاستئناف.',
+    fanRestoreExit: 'استعادة الافتراضي عند الخروج من اللعبة',
+    fanRestoreExitHint: 'يعيد كتابة {c} °C.',
+    fanRestoreStop: 'الاستعادة عند الإيقاف',
+    fanRestoreStopHint: 'عند إيقاف Kraken Mount تعود قيمة المصنع. إعادة التشغيل تعيد ضبطها أيضاً.',
+    fanPerGame: 'أهداف لكل لعبة',
+    fanPerGameHint: 'اللعبة في القائمة أدناه تستخدم قيمتها الخاصة بدلاً من القيمة أعلاه.',
+    fanGamesHint: 'الألعاب غير المدرجة تستخدم الهدف أعلاه.',
+    fanGame: 'اللعبة',
+    fanAddGame: 'إضافة لعبة',
+    fanChangeGame: 'تغيير {name}',
+    fanAdd: 'إضافة',
+    fanSave: 'حفظ',
+    fanChange: 'تغيير',
+    fanRemove: 'إزالة',
   }
 };
 // Each language in its own words (dump-forge's names and order), the <html lang> tag where it
@@ -4263,17 +4993,14 @@ function renderModal() {
   // The ampr-emu-ng switch: installed games and plain folders with inject_ampr (ng_off is null on
   // the others: zstd/LZ4 folders and pkg games cannot start without it). A folder with its overlay off
   // gets no ampr-emu-ng anyway.
-  var ng = $('m-ng'), ngHint = $('m-ng-hint'), ngKey = g.kind === 'folder' ? 'ngFolderHint' : 'ngHint';
+  // An installed FPKG that carries its own ampr emulator: always through ampr-emu-ng (ng_forced),
+  // the switch locked on and its hint highlighted.
+  var ng = $('m-ng'), ngHint = $('m-ng-hint'), ngKey = g.ng_forced ? 'ngForcedHint' : g.kind === 'folder' ? 'ngFolderHint' : 'ngHint';
+  ngHint.className = g.ng_forced ? 'hint forced' : 'hint';
   $('m-ng-row').hidden = retail || g.ng_off == null || (g.kind === 'folder' && !!g.overlay_off);
   if (ngHint.getAttribute('data-i18n') !== ngKey) { ngHint.setAttribute('data-i18n', ngKey); setText(ngHint, t(ngKey)); }
   if (!ng._busy) ng.checked = !g.ng_off;
-  ng.disabled = !!ng._busy || g.status === 'duplicate' || g.status === 'building';
-  // The overlay switch: folder and installed games (a pkg needs ampr-emu-ng's pkg mode, also an
-  // installed debug FPKG run through ng: its path is the app.pkg).
-  var ov = $('m-overlay');
-  $('m-overlay-row').hidden = retail || (g.kind !== 'folder' && !installed) || /\/app\.pkg$/.test(g.path);
-  if (!ov._busy) ov.checked = !g.overlay_off;
-  ov.disabled = !!ov._busy || g.status === 'duplicate' || g.status === 'building';
+  ng.disabled = !!ng._busy || !!g.ng_forced || g.status === 'duplicate' || g.status === 'building';
 }
 function renderSizes(sizes) {
   var stack = $('m-stack'), legend = $('m-legend');
@@ -4438,7 +5165,6 @@ async function postSwitch(box, route, field) {
   schedule(300);
 }
 $('m-playgo').onchange = function () { postSwitch(this, 'playgo', 'playgo_off'); };
-$('m-overlay').onchange = function () { postSwitch(this, 'overlay', 'overlay_off'); };
 $('m-ng').onchange = function () { postSwitch(this, 'ng', 'ng_off'); };
 $('m-delete').onclick = function () {
   var g = openTid && findGame(openTid);
@@ -4558,6 +5284,7 @@ async function poll() {
     if (modalOpen()) renderModal();
     syncInstall();
     if (typeof renderSettingsInfo === 'function') renderSettingsInfo();
+    if (!$('fan').hidden) renderFanCfg();
     var lines = Array.isArray(state.log) ? state.log : [];
     var logText = lines.slice(-100).join('\n');
     if ($('log').textContent !== logText) {
@@ -4682,14 +5409,17 @@ function setUi(patch) {
 }
 // kind: 'ok' fades out after a moment, 'err' stays (danger color).
 function showMsg(fn, kind) {
-  var m = $('smsg');
+  // The Fan screen saves through the same settings: its header line mirrors #smsg.
+  var ms = [$('smsg'), $('fmsg')];
   clearTimeout(msgTimer);
-  m.classList.remove('gone');
-  m.classList.toggle('err', kind === 'err');
-  live(m, fn);
+  ms.forEach(function (m) {
+    m.classList.remove('gone');
+    m.classList.toggle('err', kind === 'err');
+    live(m, fn);
+  });
   // #smsg sits on the Settings screen: a failed save made from the Install screen is shown there too.
   if (kind === 'err' && !$('install').hidden) { instLoadErr = false; live($('imsg'), fn); }
-  if (kind === 'ok') msgTimer = setTimeout(function () { m.classList.add('gone'); }, 1500);
+  if (kind === 'ok') msgTimer = setTimeout(function () { ms.forEach(function (m) { m.classList.add('gone'); }); }, 1500);
 }
 // Only changed keys are posted: the payload merges them into config.toml, so a newer value saved
 // elsewhere (another browser, a hand edit) is not overwritten by this page's older copy.
@@ -4775,6 +5505,10 @@ function useSettings(v) {
   fillSettings(v);
   badNumber();
   applyUi(v);
+  renderFanCfg();
+  renderFan();
+  // fan_on arrived after the Fan tab opened (boot) or from another client: start the poll.
+  if (fanOn() && fanShown() && !fanTimer) loadFan();
   var l = isLang(v.ui_lang) ? v.ui_lang : null;
   if (l !== langChoice) setLang(l, false); else fillLangSelect();
 }
@@ -4835,12 +5569,12 @@ async function loadSettings() {
   if (!settingsLoaded) showMsg(function () { return t('loading'); });
   try {
     var v = await getSettings();
-    if (request !== settingsRequest || seq !== editSeq || saving || typeTimer || $('settings').hidden) return;
+    if (request !== settingsRequest || seq !== editSeq || saving || typeTimer || ($('settings').hidden && $('fan').hidden)) return;
     var wasLoaded = settingsLoaded;
     useSettings(v);
     if (!wasLoaded) showMsg(null);
   } catch (e) {
-    if (request === settingsRequest && !$('settings').hidden)
+    if (request === settingsRequest && (!$('settings').hidden || !$('fan').hidden))
       showMsg(function () { return t('loadFailed', { error: e.message }); }, 'err');
   }
 }
@@ -4864,15 +5598,197 @@ async function loadQr() {
   } catch (e) { /* offline: the card stays as it was */ }
   qrAsked = false;
 }
+// ---- Fan screen: settings fan_* through putSettings, live status from GET /api/fan ----
+// Polled every 3 s only while the screen is shown, the page visible and the switch on; while off
+// one read on opening and on a switch change (it gives the stock value), and everything is greyed.
+var fanStat = null, fanTimer = null, fanReq = 0, fanEditing = null, fanKey = '', fanDrag = false;
+var FAN_LO = 40, FAN_HI = 95, FAN_N = 200;
+var FAN_NAMES = { 91: 'fanDefault', 50: 'fanMax', 55: 'fanCool', 65: 'fanBalanced', 75: 'fanQuiet' };
+function fanOn() { return !!(cfg && cfg.fan_on === true); }
+function fanShown() { return !$('fan').hidden && !document.hidden; }
+function fanTargetCfg() { var c = cfg && Number(cfg.fan_target); return c >= 50 && c <= 91 ? c : 75; }
+function fanStock() { return fanStat && fanStat.stock ? fanStat.stock : 91; }
+function fanName(c) { return t(FAN_NAMES[c] || 'fanCustom'); }
+function degC(v) { return v == null ? '–' : v + ' °C'; }
+function fanY(v) { return 200 - (Math.max(FAN_LO, Math.min(FAN_HI, v)) - FAN_LO) / (FAN_HI - FAN_LO) * 200; }
+async function loadFan() {
+  clearTimeout(fanTimer);
+  var req = ++fanReq, v = null;
+  try {
+    var r = await fetch('/api/fan', { cache: 'no-store' });
+    if (r.ok) v = await r.json();
+  } catch (e) { /* offline or no endpoint: empty cards */ }
+  if (req !== fanReq) return;
+  fanStat = v;
+  renderFan();
+  fanTimer = setTimeout(function () { fanTimer = null; if (fanOn() && fanShown()) loadFan(); }, 3000);
+}
+document.addEventListener('visibilitychange', function () { if (fanOn() && fanShown()) loadFan(); });
+(function () {
+  for (var c = FAN_LO + 10; c < FAN_HI; c += 10) {
+    var gl = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    gl.setAttribute('x1', 0); gl.setAttribute('x2', 600); gl.setAttribute('y1', fanY(c)); gl.setAttribute('y2', fanY(c));
+    $('fgrid').appendChild(gl);
+    var lb = el('span', null, c + ' °C');
+    lb.style.top = (fanY(c) / 2) + '%';
+    $('fyax').appendChild(lb);
+  }
+})();
+// The status part: cards, chart, banner and the "Applied" pill (redrawn on every poll).
+function renderFan() {
+  var on = fanOn(), s = on && fanStat ? fanStat : {}, c = fanTargetCfg();
+  $('fanon').checked = on;
+  $('fanon').disabled = !cfg;
+  $('fanview').classList.toggle('fan-off', !on);
+  setText($('fsoc'), degC(s.soc));
+  setText($('fcpu'), degC(s.cpu));
+  setText($('fm2'), degC(s.m2));
+  // The live target is shown (greyed) while off too: the one read on opening gives it.
+  setText($('fcur'), degC(fanStat ? fanStat.current : null));
+  setText($('fpv91'), fanStock() + ' °C');
+  setText($('fexithint'), t('fanRestoreExitHint', { c: fanStock() }));
+  setText($('fevery'), t('fanEvery', { n: (fanStat && fanStat.interval) || 3 }));
+  // What the payload wrote (a game's own target too); nothing written (In games, in the menu) = the console's default.
+  var a = s.applied != null && s.applied !== fanStock() ? s.applied : null;
+  setText($('fapplied'), !on ? t('fanOff', { c: fanStock() }) : a == null ? t('fanAppliedDef', { c: fanStock() }) :
+    t('fanApplied', { c: a, name: fanName(a) }));
+  setBanner('fother', on && s.other === true && s.current != null && s.applied != null,
+    function () { return t('fanOther', { cur: s.current, mine: s.applied }); });
+  // Chart: newest sample at the right edge, 3 s apart. ponytail: a null sample is skipped, the line joins across it.
+  var hist = Array.isArray(s.history) ? s.history.slice(-FAN_N) : [], pts = [], lo = null, hi = null, last = null;
+  hist.forEach(function (v, i) {
+    if (typeof v !== 'number') return;
+    pts.push(((FAN_N - hist.length + i) * 600 / (FAN_N - 1)).toFixed(1) + ',' + fanY(v).toFixed(1));
+    lo = lo == null ? v : Math.min(lo, v);
+    hi = hi == null ? v : Math.max(hi, v);
+    last = v;
+  });
+  $('fline').setAttribute('points', pts.join(' '));
+  $('farea').setAttribute('points', pts.length ? pts[0].split(',')[0] + ',200 ' + pts.join(' ') + ' 600,200' : '');
+  $('fnow').hidden = last == null;
+  if (last != null) $('fnow').style.top = (fanY(last) / 2) + '%';
+  setText($('frange'), lo == null ? '' : t('fanRange', { lo: Math.round(lo), hi: Math.round(hi) }));
+  // Limit: what this run wrote (a game's own target), else the selected one (In games: not written yet in the
+  // menu); 91 = the console's default. None while off.
+  var lim = on ? (s.applied != null ? s.applied : c) : null;
+  if (lim === 91) lim = fanStock();
+  var y = lim == null ? 0 : fanY(lim);
+  $('ftarget').style.display = lim == null ? 'none' : '';
+  $('ftarget').setAttribute('y1', y);
+  $('ftarget').setAttribute('y2', y);
+  $('fhot').setAttribute('height', y);
+  $('flimit').hidden = lim == null;
+  $('flimit').style.top = (y / 2) + '%';
+  if (lim != null) setText($('flimit'), t(lim === fanStock() ? 'fanLimitDef' : 'fanLimit', { c: lim }));
+}
+// fan_games "PPSA01325=75" -> [{tid, c}]; bad items are left out (the payload skips them too).
+function fanGames() {
+  var out = [];
+  (cfg && Array.isArray(cfg.fan_games) ? cfg.fan_games : []).forEach(function (x) {
+    var m = /^([^=\s]+)=(\d+)$/.exec(String(x));
+    if (m) out.push({ tid: m[1], c: Number(m[2]) });
+  });
+  return out;
+}
+function fanLibrary() {
+  var names = {};
+  // Only games with a built cache: the payload sees a game run only through the launch watcher, which follows those.
+  allGames().forEach(function (g) { if (g.title_id && g.cache_built && !names[g.title_id]) names[g.title_id] = gameName(g); });
+  return names;
+}
+// The settings part: target, scope, switches and the per-game list (rebuilt only when they change,
+// so a poll never takes the D-pad cursor off a row).
+function renderFanCfg() {
+  var on = fanOn(), c = fanTargetCfg(), per = on && cfg.fan_per_game === true, list = fanGames(), names = fanLibrary();
+  each('#fpresets .preset', function (b) { b.setAttribute('aria-checked', String(Number(b.getAttribute('data-c')) === c)); });
+  // Default (91) is outside the custom range: the slider parks at its top and the readout says so.
+  // Not while the user drags it: a poll would snap the thumb back to the saved value.
+  if (!fanDrag && document.activeElement !== $('fslider')) {
+    $('fslider').value = Math.max(50, Math.min(80, c));
+    setText($('fsval'), c > 80 ? t('fanStock') : c + ' °C');
+  }
+  each('#fscope button', function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-value') === ((cfg && cfg.fan_scope) || 'games'))); });
+  ['fan_reapply', 'fan_restore_exit', 'fan_restore_stop', 'fan_per_game'].forEach(function (k) {
+    $('f_' + k).checked = cfg ? cfg[k] === true : k !== 'fan_per_game';
+  });
+  each('#fanview .fanbody button, #fanview .fanbody input', function (x) { x.disabled = !on; });
+  $('fgames').classList.toggle('off', !per);
+  var key = JSON.stringify([lang, list, names, fanEditing]);
+  if (key !== fanKey) {
+    fanKey = key;
+    var rows = $('fgamerows'), used = {}, sel = $('faddgame'), keep = sel.value;
+    rows.textContent = '';
+    list.forEach(function (g) {
+      used[g.tid] = 1;
+      var r = el('div', 'grow'), n = el('span', 'gname'), v = el('span', 'gval', g.c + ' °C ');
+      n.appendChild(el('b', null, names[g.tid] || g.tid));
+      n.appendChild(el('span', null, g.tid));
+      v.appendChild(el('i', null, fanName(g.c)));
+      var ch = el('button', 'small', t('fanChange')), rm = el('button', 'small danger', t('fanRemove'));
+      ch.type = rm.type = 'button';
+      ch.onclick = function () { fanEditing = g.tid; renderFanCfg(); $('faddgame').value = g.tid; $('faddc').value = g.c; $('faddc').focus(); };
+      rm.onclick = function () {
+        fanEditing = null;
+        fanSaveGames(list.filter(function (x) { return x.tid !== g.tid; }));
+        if (noFocus()) $('faddgame').focus();
+      };
+      r.appendChild(n); r.appendChild(v); r.appendChild(ch); r.appendChild(rm);
+      rows.appendChild(r);
+    });
+    sel.textContent = '';
+    Object.keys(names).sort(function (a, b) { return names[a].localeCompare(names[b]); }).forEach(function (tid) {
+      if (!used[tid] || tid === fanEditing) sel.appendChild(new Option(names[tid] + ' (' + tid + ')', tid));
+    });
+    // A listed game that is not in the Library now (drive unplugged) stays editable.
+    if (fanEditing && !names[fanEditing]) sel.appendChild(new Option(fanEditing, fanEditing));
+    if (keep && [].some.call(sel.options, function (o) { return o.value === keep; })) sel.value = keep;
+    var tc = $('faddc'), keepC = tc.value || '75';
+    tc.textContent = '';
+    [50, 55, 65, 75, 91].concat([51, 52, 53, 54, 56, 57, 58, 59, 60, 61, 62, 63, 64, 66, 67, 68, 69, 70, 71, 72, 73, 74, 76, 77, 78, 79, 80])
+      .forEach(function (x) { tc.appendChild(new Option(fanName(x) + ' ' + x + ' °C', x)); });
+    tc.value = keepC;
+    var ed = fanEditing && (names[fanEditing] || fanEditing);
+    setText($('faddlbl'), ed ? t('fanChangeGame', { name: ed }) : t('fanAddGame'));
+    setText($('faddbtn'), t(ed ? 'fanSave' : 'fanAdd'));
+    $('faddcancel').hidden = !ed;
+  }
+  each('#fgames button, #fgames select', function (x) { x.disabled = !per; });
+  $('faddgame').disabled = !per || !!fanEditing;
+  $('faddbtn').disabled = !per || !$('faddgame').options.length;
+}
+function fanSave(patch) { putSettings(patch); renderFanCfg(); renderFan(); }
+function fanSaveGames(list) {
+  fanSave({ fan_games: list.map(function (g) { return g.tid + '=' + g.c; }) });
+}
+$('fanon').onchange = function () { fanSave({ fan_on: this.checked }); loadFan(); };
+each('#fpresets .preset', function (b) { b.onclick = function () { fanSave({ fan_target: Number(this.getAttribute('data-c')) }); }; });
+$('fslider').oninput = function () { fanDrag = true; setText($('fsval'), this.value + ' °C'); };
+$('fslider').onchange = function () { fanDrag = false; fanSave({ fan_target: Number(this.value) }); };
+$('fminus').onclick = function () { fanSave({ fan_target: Math.max(50, Number($('fslider').value) - 1) }); };
+$('fplus').onclick = function () { if (fanTargetCfg() <= 80) fanSave({ fan_target: Math.min(80, fanTargetCfg() + 1) }); };
+each('#fscope button', function (b) { b.onclick = function () { fanSave({ fan_scope: this.getAttribute('data-value') }); }; });
+['fan_reapply', 'fan_restore_exit', 'fan_restore_stop', 'fan_per_game'].forEach(function (k) {
+  $('f_' + k).onchange = function () { var p = {}; p[k] = this.checked; fanSave(p); };
+});
+$('faddcancel').onclick = function () { fanEditing = null; renderFanCfg(); $('faddgame').focus(); };
+$('faddbtn').onclick = function () {
+  var tid = $('faddgame').value, c = Number($('faddc').value), list = fanGames(), found = false;
+  if (!tid) return;
+  list.forEach(function (g) { if (g.tid === tid) { g.c = c; found = true; } });
+  if (!found) list.push({ tid: tid, c: c });
+  fanEditing = null;
+  fanSaveGames(list);
+};
 function setView(v) {
-  var opening = v === 'settings' && $('settings').hidden;
+  var opening = (v === 'settings' || v === 'fan') && $(v).hidden;
   var tabs = document.querySelectorAll('.nav .seg-opt');
   for (var i = 0; i < tabs.length; i++) {
     var on = tabs[i].getAttribute('data-view') === v;
     tabs[i].setAttribute('aria-selected', String(on));
     $(tabs[i].getAttribute('aria-controls')).hidden = !on;
   }
-  if (opening) { loadSettings(); loadQr(); }
+  if (opening) { loadSettings(); if (v === 'settings') loadQr(); }
+  if (opening && v === 'fan') { renderFanCfg(); loadFan(); }
   else if (v === 'library') settingsRequest++;
   if (v === 'hiddengames') { live($('hdmsg'), null); loadHidden(); }
   if (v === 'install') loadInstall();
@@ -4965,6 +5881,7 @@ function enterView() {
   else if (!$('backports').hidden) { if (driveButtons('backports')[0]) driveButtons('backports')[0].focus(); }
   else if (!$('hiddengames').hidden) { if (driveButtons('hiddengames')[0]) driveButtons('hiddengames')[0].focus(); }
   else if (!$('install').hidden) { if (driveButtons('install')[0]) driveButtons('install')[0].focus(); }
+  else if (!$('fan').hidden) { if (fields('fan')[0]) fields('fan')[0].focus(); }
   else if ($('library').hidden) fields()[0].focus(); else focusChip();
 }
 function moveInRail(t, key) {
@@ -4974,21 +5891,22 @@ function moveInRail(t, key) {
   else if (key === fwd && row[i + 1]) row[i + 1].focus();
   else if (key === (bar ? 'ArrowUp' : 'ArrowRight')) enterContent();
 }
-function fields() {
-  return Array.prototype.slice.call(document.querySelectorAll('#settings textarea, #settings input, #settings select, #settings button'))
+function fields(id) {
+  var v = '#' + (id || 'settings') + ' ';
+  return Array.prototype.slice.call(document.querySelectorAll(v + 'textarea, ' + v + 'input, ' + v + 'select, ' + v + 'button'))
     .filter(function (x) { return !x.disabled && x.offsetWidth > 0; });
 }
 // Rows of buttons (theme, color scheme, maintenance) move sideways; Left off a row's first item, a
 // checkbox or a select, or with the caret at the start of a text field, goes to the rail.
-var BTN_ROWS = ['segmented', 'swatches', 'settings-actions', 'btns'];
+var BTN_ROWS = ['segmented', 'swatches', 'settings-actions', 'btns', 'presets'];
 function inBtnRow(t) {
   return t.tagName === 'BUTTON' && BTN_ROWS.some(function (c) { return t.parentNode.classList.contains(c); });
 }
 function caretAtStart(t) {
   try { return t.selectionStart == null || (t.selectionStart === 0 && t.selectionEnd === 0); } catch (e) { return true; }
 }
-function moveInSettings(t, key) {
-  var list = fields(), i = list.indexOf(t);
+function moveInSettings(t, key, id) {
+  var list = fields(id), i = list.indexOf(t);
   if (i < 0) return false;
   if (key === 'ArrowLeft' || key === 'ArrowRight') {
     if (t.tagName !== 'BUTTON') {
@@ -5010,7 +5928,7 @@ function moveInSettings(t, key) {
   else if (key === 'ArrowUp' && bannerButtons().length) bannerButtons()[0].focus();
   return true;
 }
-// The game sheet's controls in page order: its enabled buttons and the switches (PlayGo, overlay, ampr-emu-ng) when shown.
+// The game sheet's controls in page order: its enabled buttons and the switches (PlayGo, ampr-emu-ng) when shown.
 function modalControls() {
   return Array.prototype.slice.call(document.querySelectorAll('#modal button:not([disabled]), #modal input:not([disabled])'))
     .filter(function (c) { return !c.hidden && (c.tagName !== 'INPUT' || !c.parentNode.hidden); });
@@ -5067,6 +5985,11 @@ document.addEventListener('keydown', function (e) {
   // PlayStation uses unconsumed arrows to move its native cursor and open the text IME.
   if (!arrow || PS) return;
   if ($('settings').contains(t)) { if (moveInSettings(t, k)) e.preventDefault(); return; }
+  if ($('fan').contains(t)) {
+    // The slider keeps Left/Right (its value); Up/Down leave it.
+    if (!(t.type === 'range' && (k === 'ArrowLeft' || k === 'ArrowRight')) && moveInSettings(t, k, 'fan')) e.preventDefault();
+    return;
+  }
   if ($('drives').contains(t)) { e.preventDefault(); moveInDrives(t, k); return; }
   if ($('backports').contains(t)) { e.preventDefault(); moveInDrives(t, k, 'backports'); return; }
   if ($('hiddengames').contains(t)) { e.preventDefault(); moveInDrives(t, k, 'hiddengames'); return; }
@@ -5099,7 +6022,7 @@ function renderAll() {
   applyUi(uiNow);
   fillLangSelect();
   setText($('logtoggle'), t(logOpen ? 'hideLog' : 'showLog'));
-  ['offline', 'lowspace', 'paused', 'smsg', 'eject', 'amprstatus', 'amprmsg', 'hdmsg', 'imsg'].forEach(function (id) { if ($(id)._live) live($(id), $(id)._live); });
+  ['offline', 'lowspace', 'paused', 'smsg', 'fmsg', 'eject', 'amprstatus', 'amprmsg', 'hdmsg', 'imsg'].forEach(function (id) { if ($(id)._live) live($(id), $(id)._live); });
   renderUpdate();
   if (state) {
     var games = Array.isArray(state.games) ? state.games : [];
@@ -5112,6 +6035,8 @@ function renderAll() {
     if (modalOpen()) { renderModal(); if ($('m-legend')._redo) $('m-legend')._redo(); }
     renderSettingsInfo();
   }
+  renderFanCfg();
+  renderFan();
 }
 live($('offline'), function () { return t('offline'); });
 applyLang();

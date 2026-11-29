@@ -15,6 +15,7 @@ mod ampr_index;
 mod cache;
 mod config;
 mod crash;
+mod fan;
 mod launch;
 mod net;
 mod register;
@@ -202,7 +203,8 @@ fn process(
     // Uninstalled outside Kraken Mount since this run registered it (a launcher's own remover, or
     // the home screen's Delete): its staged files are gone, so it registers in full again.
     // ponytail: two stats per title per pass; a deleted app.db row with the files left is not seen.
-    if src.kind != Kind::Installed && registered.contains(tid) && !register::staged(tid) {
+    // An install run through ng (scan::installed_pkg) has no staged files: the console registered it.
+    if src.kind != Kind::Installed && !scan::installed_pkg(src) && registered.contains(tid) && !register::staged(tid) {
         log!("{tid}: no longer on the home screen; registering again");
         registered.remove(tid);
     }
@@ -972,6 +974,8 @@ fn main() {
     std::thread::spawn(move || web::serve_smp(smp_state));
     // The web UI is up; nothing mounts until ShadowMount+ is gone.
     wait_ready(&state);
+    // After wait_ready: ShadowMount+ writes the same fan byte.
+    fan::ready(&state);
     let (titles, running) = (state.titles.clone(), state.running.clone());
     // Built caches are launchable before the first scan ends: watch them from the start.
     for e in std::fs::read_dir(cache::CACHES).into_iter().flatten().flatten() {
@@ -1021,6 +1025,8 @@ fn main() {
             cur.clone()
         };
         sys::LOG_FILE.store(s.log, Ordering::Relaxed);
+        // A hand edit of fan_on in config.toml: start the fan thread (it stops by itself).
+        fan::sync(&state);
         state.busy.store(true, Ordering::SeqCst);
         let roots = if s.scan_paths.is_empty() { storage::default_scan_roots() } else { s.scan_paths.clone() };
         let r = scan::scan(&roots, &s.exclude, s.backports, s.stability_wait_secs, install::busy_tid().as_deref(), &|t| s.ng_installed(t));

@@ -109,6 +109,14 @@ pub fn peek_pkg(pkg: &Path) -> Result<(String, String, String)> {
     crate::scan::parse_param(&read_all(&p, &io, &param, 1 << 20)?)
 }
 
+/// Whether the pkg carries its own ampr emulator: a libSceAmpr.sprx (any case) in its fakelib/ or
+/// fakelib2/. An install of it hangs on the console's AMPR (seen with The Quarry), so it runs through ng.
+pub fn pkg_own_ampr(pkg: &Path) -> Result<bool> {
+    let (_, p) = open(pkg)?;
+    let own = p.files().any(|e| !e.is_dir && LIB_DIRS.iter().any(|d| e.path.to_ascii_lowercase() == format!("{d}{}", AMPR_LIB.to_ascii_lowercase())));
+    Ok(own)
+}
+
 /// One file of the pkg, e.g. "sce_sys/icon0.png" (images of a pkg whose cache is not built).
 pub fn pkg_file(pkg: &Path, name: &str) -> Result<Vec<u8>> {
     let (io, p) = open(pkg)?;

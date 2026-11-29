@@ -45,10 +45,33 @@ pub struct Settings {
     pub ui_sidebar_collapsed: bool,
     /// "" = the browser's language.
     pub ui_lang: String,
+    /// Fan tab (fan.rs): the /dev/icc_fan target temperature.
+    pub fan_on: bool,
+    /// 50..80, or FAN_STOCK.
+    pub fan_target: u8,
+    /// "games" (only while a game runs) or "always".
+    pub fan_scope: String,
+    pub fan_reapply: bool,
+    pub fan_restore_exit: bool,
+    pub fan_restore_stop: bool,
+    pub fan_per_game: bool,
+    /// "PPSA01325=75": title id = target, as fan_target.
+    pub fan_games: Vec<String>,
 }
 
 pub const UI_THEMES: &[&str] = &["dark", "light"];
 pub const UI_SCHEMES: &[&str] = &["abyss", "ember", "moss", "cobalt", "dusk", "rose", "sand", "volt", "mono"];
+pub const FAN_SCOPES: &[&str] = &["games", "always"];
+/// The console's own fan target ("Default").
+pub const FAN_STOCK: u8 = 91;
+/// A fan target: 50..80 or FAN_STOCK.
+pub fn fan_value(v: &str) -> Result<u8, String> {
+    match num(v)? {
+        n @ 50..=80 => Ok(n as u8),
+        n if n == FAN_STOCK as u64 => Ok(FAN_STOCK),
+        n => Err(format!("{n} not in 50..80 or {FAN_STOCK}")),
+    }
+}
 /// The LANGS table in ui.html.
 pub const UI_LANGS: &[&str] = &["en", "ru", "zh", "de", "es", "fr", "ja", "pt", "it", "ko", "ar"];
 
@@ -67,6 +90,12 @@ impl Settings {
         } else {
             self.ampr_installed
         }
+    }
+    /// The fan target for `tid`: its `fan_games` entry when `fan_per_game`, else `fan_target`.
+    pub fn fan_target_for(&self, tid: Option<&str>) -> u8 {
+        tid.filter(|_| self.fan_per_game)
+            .and_then(|t| self.fan_games.iter().find_map(|g| g.strip_prefix(t)?.strip_prefix('=')?.parse().ok()))
+            .unwrap_or(self.fan_target)
     }
 }
 
@@ -98,6 +127,14 @@ impl Default for Settings {
             ui_scheme: "abyss".into(),
             ui_sidebar_collapsed: false,
             ui_lang: String::new(),
+            fan_on: false,
+            fan_target: 75,
+            fan_scope: "games".into(),
+            fan_reapply: true,
+            fan_restore_exit: true,
+            fan_restore_stop: true,
+            fan_per_game: false,
+            fan_games: Vec::new(),
         }
     }
 }
@@ -129,6 +166,14 @@ const HELP: &[(&str, &str)] = &[
     ("ui_scheme", "web UI color scheme: \"abyss\", \"ember\", \"moss\", \"cobalt\", \"dusk\", \"rose\", \"sand\", \"volt\" or \"mono\""),
     ("ui_sidebar_collapsed", "true = the web UI sidebar shows icons only"),
     ("ui_lang", "web UI language: \"\" = the browser's, or en, ru, zh, de, es, fr, ja, pt, it, ko, ar"),
+    ("fan_on", "true = Kraken Mount sets the fan target temperature (/dev/icc_fan; the console's own controller stays on)"),
+    ("fan_target", "fan target in degrees C: 50..80 (lower = cooler and louder), or 91 = the console's default"),
+    ("fan_scope", "\"games\" = only while a game runs, \"always\" = also in the menu"),
+    ("fan_reapply", "true = write the target again every 15 s when the console changed it (it does on app launch and resume)"),
+    ("fan_restore_exit", "true = with fan_scope \"games\", write the default back when the game exits"),
+    ("fan_restore_stop", "true = write the default back when Kraken Mount stops"),
+    ("fan_per_game", "true = use the fan_games targets"),
+    ("fan_games", "per-game fan targets: \"PPSA01325=75\" (title id = target, as fan_target)"),
 ];
 
 fn flag(v: &str) -> Result<bool, String> {
@@ -226,6 +271,26 @@ fn set(s: &mut Settings, key: &str, v: &str) -> Result<(), String> {
         "ui_sidebar_collapsed" => s.ui_sidebar_collapsed = flag(v)?,
         "ui_lang" if v.is_empty() => s.ui_lang.clear(),
         "ui_lang" => s.ui_lang = one_of(v, UI_LANGS)?,
+        "fan_on" => s.fan_on = flag(v)?,
+        "fan_target" => s.fan_target = fan_value(v)?,
+        "fan_scope" => s.fan_scope = one_of(v, FAN_SCOPES)?,
+        "fan_reapply" => s.fan_reapply = flag(v)?,
+        "fan_restore_exit" => s.fan_restore_exit = flag(v)?,
+        "fan_restore_stop" => s.fan_restore_stop = flag(v)?,
+        "fan_per_game" => s.fan_per_game = flag(v)?,
+        "fan_games" => {
+            let (tid, t) = v.split_once('=').ok_or_else(|| format!("expected TITLEID=target, got {v:?}"))?;
+            let tid = tid.trim();
+            if !crate::scan::valid_tid(tid) {
+                return Err(format!("expected a title id like PPSA01556, got {tid:?}"));
+            }
+            let item = format!("{tid}={}", fan_value(t.trim())?);
+            // A later entry for the same title replaces the earlier one.
+            match s.fan_games.iter_mut().find(|g| g.split_once('=').is_some_and(|(x, _)| x == tid)) {
+                Some(g) => *g = item,
+                None => s.fan_games.push(item),
+            }
+        }
         _ => return Err("unknown key".into()),
     }
     Ok(())
@@ -361,6 +426,8 @@ fn parse(text: &str) -> Settings {
                 s.ampr_off.clear();
             } else if k == "exclude" {
                 s.exclude.clear();
+            } else if k == "fan_games" {
+                s.fan_games.clear();
             } else if vals.len() != 1 {
                 return Err("expected one value, not an array".into());
             } else {
@@ -431,6 +498,17 @@ fn render(s: &Settings) -> String {
             "ui_scheme" => out += &format!("{k} = {}\n", toml_quote(&s.ui_scheme)),
             "ui_sidebar_collapsed" => out += &format!("{k} = {}\n", s.ui_sidebar_collapsed),
             "ui_lang" => out += &format!("{k} = {}\n", toml_quote(&s.ui_lang)),
+            "fan_on" => out += &format!("{k} = {}\n", s.fan_on),
+            "fan_target" => out += &format!("{k} = {}\n", s.fan_target),
+            "fan_scope" => out += &format!("{k} = {}\n", toml_quote(&s.fan_scope)),
+            "fan_reapply" => out += &format!("{k} = {}\n", s.fan_reapply),
+            "fan_restore_exit" => out += &format!("{k} = {}\n", s.fan_restore_exit),
+            "fan_restore_stop" => out += &format!("{k} = {}\n", s.fan_restore_stop),
+            "fan_per_game" => out += &format!("{k} = {}\n", s.fan_per_game),
+            "fan_games" => {
+                let items: Vec<String> = s.fan_games.iter().map(|t| toml_quote(t)).collect();
+                out += &format!("fan_games = [{}]\n", items.join(", "));
+            }
             _ => out += &format!("{k} = {}\n", s.debug),
         }
     }
@@ -461,9 +539,17 @@ pub fn try_load() -> std::io::Result<Settings> {
     }
 }
 
-/// Whether `a` and `b` differ only in the web UI's own keys (no rescan needed).
+/// Whether `a` and `b` differ only in the web UI's own keys or the fan keys (no rescan needed).
 pub fn ui_only_change(a: &Settings, b: &Settings) -> bool {
     let mut b = b.clone();
+    b.fan_on = a.fan_on;
+    b.fan_target = a.fan_target;
+    b.fan_scope.clone_from(&a.fan_scope);
+    b.fan_reapply = a.fan_reapply;
+    b.fan_restore_exit = a.fan_restore_exit;
+    b.fan_restore_stop = a.fan_restore_stop;
+    b.fan_per_game = a.fan_per_game;
+    b.fan_games.clone_from(&a.fan_games);
     b.ui_theme.clone_from(&a.ui_theme);
     b.ui_scheme.clone_from(&a.ui_scheme);
     b.ui_sidebar_collapsed = a.ui_sidebar_collapsed;
@@ -509,6 +595,14 @@ pub fn to_json(s: &Settings) -> Value {
         "ui_scheme": s.ui_scheme,
         "ui_sidebar_collapsed": s.ui_sidebar_collapsed,
         "ui_lang": s.ui_lang,
+        "fan_on": s.fan_on,
+        "fan_target": s.fan_target,
+        "fan_scope": s.fan_scope,
+        "fan_reapply": s.fan_reapply,
+        "fan_restore_exit": s.fan_restore_exit,
+        "fan_restore_stop": s.fan_restore_stop,
+        "fan_per_game": s.fan_per_game,
+        "fan_games": s.fan_games,
     })
 }
 
@@ -518,8 +612,8 @@ pub fn from_json(v: &Value) -> Result<Settings, String> {
     let mut s = Settings::default();
     for (k, val) in obj {
         let vals: Vec<&Value> = match (k.as_str(), val) {
-            ("scanpath" | "exclude" | "playgo_off" | "overlay_off" | "ampr_installed_on" | "ampr_installed_off" | "ampr_off", Value::Array(a)) => a.iter().collect(),
-            ("scanpath" | "exclude" | "playgo_off" | "overlay_off" | "ampr_installed_on" | "ampr_installed_off" | "ampr_off", _) => return Err(format!("{k}: expected an array of strings")),
+            ("scanpath" | "exclude" | "playgo_off" | "overlay_off" | "ampr_installed_on" | "ampr_installed_off" | "ampr_off" | "fan_games", Value::Array(a)) => a.iter().collect(),
+            ("scanpath" | "exclude" | "playgo_off" | "overlay_off" | "ampr_installed_on" | "ampr_installed_off" | "ampr_off" | "fan_games", _) => return Err(format!("{k}: expected an array of strings")),
             _ => vec![val],
         };
         for x in vals {

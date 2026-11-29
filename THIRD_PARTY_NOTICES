@@ -23,10 +23,10 @@ below, whose terms require these notices to accompany binary distributions.
   (src/image/probe.rs: the image readers): GPL-3.0-or-later (Kraken Mount's license, text in
   LICENSE). Corresponding Source:
   https://github.com/quer3q/ps5-dump-forge/tree/1ad9c12215e0e11036b4b72cd21f7e2e6c5ca806
-- The Rust 1.100.0 standard library (core, alloc, std), built with -Z build-std: MIT OR
-  Apache-2.0, used under MIT. See https://github.com/rust-lang/rust/blob/1.100.0/COPYRIGHT.
+- The Rust 1.100.1 standard library (core, alloc, std), built with -Z build-std: MIT OR
+  Apache-2.0, used under MIT. See https://github.com/rust-lang/rust/blob/1.100.1/COPYRIGHT.
 - Crates the standard library pulls in (library/Cargo.lock), each used under its MIT option:
-  cfg-if 1.0.4, hashbrown 0.17.1, rustc-demangle 0.1.28.
+  cfg-if 1.0.4, hashbrown 0.17.1, libc 0.2.189, rustc-demangle 0.1.28.
 - SQLite 3.46.1 (the amalgamation, ps5/appdb.c): public domain, no license text required. See
   https://www.sqlite.org/copyright.html.
 - compiler_builtins 0.1.160 (part of the standard library build): MIT AND Apache-2.0 WITH
@@ -248,7 +248,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-== aes-0.9.3 (MIT) ==
+== aes-0.9.4 (MIT) ==
 
 Copyright (c) 2018-2024 The RustCrypto Project Developers
 Copyright (c) 2018 Artyom Pavlov
@@ -277,7 +277,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-== arrayvec-0.7.8 (MIT) ==
+== arrayvec-0.7.9 (MIT) ==
 
 Copyright (c) Ulrik Sverdrup "bluss" 2015-2023
 
@@ -417,7 +417,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-== const-oid-0.10.2 (MIT) ==
+== const-oid-0.10.3 (MIT) ==
 
 Copyright (c) 2020-2026 The RustCrypto Project Developers
 
@@ -501,7 +501,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-== crc32fast-1.5.2 (MIT) ==
+== crc32fast-1.5.6 (MIT) ==
 
 MIT License
 
@@ -553,7 +553,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-== ctutils-0.4.3 (MIT) ==
+== ctutils-0.4.8 (MIT) ==
 
 Copyright (c) 2025-2026 The RustCrypto Project Developers
 
@@ -610,7 +610,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-== flate2-1.1.10 (MIT) ==
+== flate2-1.1.11 (MIT) ==
 
 Copyright (c) 2014-2026 Alex Crichton
 
@@ -723,7 +723,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-== inout-0.2.2 (MIT) ==
+== inout-0.2.6 (MIT) ==
 
 Copyright (c) 2022-2025 The RustCrypto Project Developers
 Copyright (c) 2022 Artyom Pavlov
@@ -780,7 +780,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-== lz4_flex-0.14.0 (MIT) ==
+== lz4_flex-0.14.2 (MIT) ==
 
 The MIT License (MIT)
 
@@ -914,6 +914,27 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
+== qrcode-0.15.0 (MIT) ==
+
+Copyright (c) 2016 kennytm
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
 == serde-1.0.229 (MIT) ==
 
 Permission is hereby granted, free of charge, to any
@@ -940,7 +961,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-== serde_spanned-1.1.1 (MIT) ==
+== serde_spanned-1.1.3 (MIT) ==
 
 Copyright (c) Individual contributors
 
@@ -993,7 +1014,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-== sha2-0.11.0 (MIT) ==
+== sha2-0.11.2 (MIT) ==
 
 Copyright (c) 2016-2026 The RustCrypto Project Developers
 Copyright (c) 2016 Artyom Pavlov
@@ -1142,7 +1163,7 @@ The above copyright notice and this permission notice shall be included in all c
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-== toml-1.1.6+spec-1.1.0 (MIT) ==
+== toml-1.2.3+spec-1.1.0 (MIT) ==
 
 Copyright (c) Individual contributors
 
@@ -1164,7 +1185,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-== toml_datetime-1.1.1+spec-1.1.0 (MIT) ==
+== toml_datetime-1.1.3+spec-1.1.0 (MIT) ==
 
 Copyright (c) Individual contributors
 
@@ -1186,7 +1207,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-== toml_parser-1.1.3+spec-1.1.0 (MIT) ==
+== toml_parser-1.1.7+spec-1.1.0 (MIT) ==
 
 Copyright (c) Individual contributors
 
@@ -1208,7 +1229,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-== toml_writer-1.1.2+spec-1.1.0 (MIT) ==
+== toml_writer-1.2.0+spec-1.1.0 (MIT) ==
 
 Copyright (c) Individual contributors
 
@@ -1254,7 +1275,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-== unicode-normalization-0.1.25 (MIT) ==
+== unicode-normalization-0.1.26 (MIT) ==
 
 Copyright (c) 2015 The Rust Project Developers
 
@@ -1282,7 +1303,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
-== winnow-1.0.4 (MIT) ==
+== winnow-1.0.5 (MIT) ==
 
 Permission is hereby granted, free of charge, to any person obtaining
 a copy of this software and associated documentation files (the
@@ -1362,6 +1383,34 @@ DEALINGS IN THE SOFTWARE.
 == hashbrown-0.17.1 (MIT) ==
 
 Copyright (c) 2016 Amanieu d'Antras
+
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+
+== libc-0.2.189 (MIT) ==
+
+Copyright (c) The Rust Project Developers
 
 Permission is hereby granted, free of charge, to any
 person obtaining a copy of this software and associated

@@ -108,6 +108,7 @@ only into a cache's `fakelib/`, never into `/data/krakenmount/ampr/`.
 | `/data/krakenmount/ampr/` | ampr-emu-ng files (`libSceAmpr.sprx`, ...), copied on top of every game's `fakelib/` in its cache (folder: `inject_ampr`; installed: `ampr_installed`, per title `Settings::ng_installed`) (chmod 0777 at start; a `libkernel.sprx` there is never copied and logs a warning) |
 | `/data/krakenmount/kraken.log` | log (setting `log`); each line starts with the UTC time and the milliseconds since boot (`2026-11-19 20:51:03Z [10643021] `); starts over past 1 MiB, no kept copy |
 | `/data/krakenmount/kraken-mount.elf` | self copy the tile starts (Dump Forge style, below) |
+| `/data/krakenmount/fan_stock` | the console's own fan target (text, one number), read before the first fan write of a run when it is not a value we wrote; 91 when missing |
 | `/data/krakenmount/installing/<TID>` | empty marker of a base install handed to the console installer and not reported done yet (Installed games) |
 
 ## Drives and scan roots (`src/storage.rs`)
@@ -160,12 +161,12 @@ A flat TOML subset: `key = value` with strings, `true`/`false`, integers and arr
 | `scanpath` | (defaults above) | array of paths; replaces the default scan roots |
 | `exclude` | [] | array of absolute paths (trailing `/` trimmed, duplicates dropped); a source at an entry or under it (whole path components, `scan::excluded`) is skipped by the scan before duplicate detection, never listed or descended into (an excluded root is not opened): not in games, duplicates, errors or unstable, never built or registered. An excluded title that is still registered stays registered (as SMP removing a manual source). Edited by `/api/v1/manual/{add,remove}` and `/api/v1/games/uninstall` |
 | `inject_ampr` | true | copy `/data/krakenmount/ampr/*` on top of a folder game's fakelib; pkg games always get it (pkg mode exists only in ampr-emu-ng) (a change only refreshes `fakelib/`) |
-| `ampr_installed` | false | installed games run through ampr-emu-ng (per title: `Settings::ng_installed`, the title's `ampr_installed_on`/`ampr_installed_off` entry, else this). An internal debug FPKG install (`/user/app/<TID>/app.pkg` whose first 8 bytes read as a debug header, `installed::debug_of`; a pass that cannot read them keeps the kind of the cache's stamp, so one bad read never flips the title and rebuilds it; `install::enqueue` refuses its `app.pkg` (409, already installed)) is then a pkg source (`scan::installed_pkg`, see Installed games): ng's pkg mode from its `app.pkg`, our cache mounted at `/system_ex/app/<TID>`, the console's registration kept; a switch rebuilds its cache (stamp `kind` changes). A retail or extended-storage install stays native and gets `/data/krakenmount/ampr/*` on top of its fakelib; off: none copied and the system's `libSceAmpr.sprx` runs: the backport's is dropped from the cache `fakelib/` (ampr state `"drop"`, SMP removes it from an installed PPR package's backport fakelib), and the install's own copy in `/app0` is hidden at launch by an NSFS redirect (see Launch). `inject_ampr` stays folder-only, a Kraken-mounted pkg always gets ng (a change only refreshes `fakelib/`) |
+| `ampr_installed` | false | installed games run through ampr-emu-ng (per title: `Settings::ng_installed`, the title's `ampr_installed_on`/`ampr_installed_off` entry, else this). An internal debug FPKG install (`/user/app/<TID>/app.pkg` whose first 8 bytes read as a debug header, `installed::debug_of`; a pass that cannot read them keeps the kind of the cache's stamp, so one bad read never flips the title and rebuilds it; `install::enqueue` refuses its `app.pkg` (409, already installed)) is then a pkg source (`scan::installed_pkg`, see Installed games): ng's pkg mode from its `app.pkg`, our cache mounted at `/system_ex/app/<TID>`, the console's registration kept; a switch rebuilds its cache (stamp `kind` changes). A retail or extended-storage install stays native and gets `/data/krakenmount/ampr/*` on top of its fakelib; off: none copied and the system's `libSceAmpr.sprx` runs: the backport's is dropped from the cache `fakelib/` (ampr state `"drop"`, SMP removes it from an installed PPR package's backport fakelib), and the install's own copy in `/app0` is hidden at launch by an NSFS redirect (see Launch). `inject_ampr` stays folder-only, a Kraken-mounted pkg always gets ng (a change only refreshes `fakelib/`). An internal debug FPKG install whose `app.pkg` carries its own ampr emulator (`libSceAmpr.sprx`, any case, in its `fakelib/` or `fakelib2/`: `cache::pkg_own_ampr`, memoized by size and mtime in `scan::own_ampr`; an unreadable one keeps the cache stamp's kind, as `debug_of`) is a pkg source whatever this says: on the console's AMPR it hangs the console (The Quarry, even with every fakelib file redirected to the system's) |
 | `ampr_installed_on`, `ampr_installed_off` | [] | arrays of title ids that override `ampr_installed` for one installed game (on wins when listed in both). Per game from `POST /api/ng/<TID>`: the global value clears the title's entry |
 | `install_delete_source` | false | delete the source `.pkg` once the console reports its install done (the checks of `/api/delete`'s source delete: inside a scan root, no symlink, a `.pkg`); the Install screen's checkbox and a Settings switch |
 | `add_emulators` | true | add the bundled DLC (dlc_emu) and PlayGo (pgo_stub) emulators to a game's fakelib when it needs them and ships none (a change only refreshes `fakelib/`) |
 | `playgo_off` | [] | array of title ids (`playgo_off = ["PPSA01556"]`) that get no bundled PlayGo stub: pgo_stub is neither added nor upgraded, a `libScePlayGo.sprx` the game or backport ships stays as shipped; the dlc_emu set is unaffected. Per game from the UI (`POST /api/playgo/<TID>`); a change only refreshes `fakelib/` |
-| `overlay_off` | [] | array of title ids whose cache gets an empty `fakelib/`, so launch mounts no overlay: not the game's or backport's fakelib, not ampr-emu-ng, not the emulators; like any empty `fakelib/`, the launch watcher then mounts nothing in its sandbox (no `/data`, USB or writable `/app0` either): the title runs as registered; an installed title's backport redirects into `/app0` still apply (see Launch). Folder and installed games only: a Kraken-mounted pkg needs ampr-emu-ng's pkg mode, so the web refuses it for a pkg (409) and a pkg source of a listed title keeps its fakelib. Per game from `POST /api/overlay/<TID>` or `/api/v1/games/fakelib`; a change only refreshes `fakelib/` |
+| `overlay_off` | [] | array of title ids whose cache gets an empty `fakelib/`, so launch mounts no overlay: not the game's or backport's fakelib, not ampr-emu-ng, not the emulators; like any empty `fakelib/`, the launch watcher then mounts nothing in its sandbox (no `/data`, USB or writable `/app0` either): the title runs as registered; an installed title's backport redirects into `/app0` still apply (see Launch). Folder and installed games only: a Kraken-mounted pkg needs ampr-emu-ng's pkg mode, so the web refuses it for a pkg (409) and a pkg source of a listed title keeps its fakelib. Set only by launchers (`/api/v1/games/fakelib`, e.g. Playden for its titles): the game sheet has no switch; a change only refreshes `fakelib/` |
 | `ampr_off` | [] | array of title ids of plain folder games that get no ampr-emu-ng even with `inject_ampr` (a game that dies right after the ampr-emu-ng notice); unlike `overlay_off`, the game's own `fakelib/` and the emulators stay. zstd and LZ4 folders (their packs need ampr-emu-ng) and pkg games always get it, listed or not (`Settings::ng_folder`). Per game from the game sheet's ampr-emu-ng switch (`POST /api/ng/<TID>`); a change only refreshes `fakelib/` |
 | `ampr_auto_update` | true | once per start, download a newer ampr-emu-ng release from GitHub (a hand-placed `libSceAmpr.sprx` is kept) |
 | `backports` | true | apply `<scan root>/backports/<TID>*` |
@@ -181,6 +182,14 @@ A flat TOML subset: `key = value` with strings, `true`/`false`, integers and arr
 | `ui_scheme` | "abyss" | web UI color scheme: `abyss`, `ember`, `moss`, `cobalt`, `dusk`, `rose`, `sand`, `volt` or `mono` (the last six ported from ps5-dump-forge); Settings shows each as a dot of its accent |
 | `ui_sidebar_collapsed` | false | the web UI sidebar shows icons only |
 | `ui_lang` | "" | web UI language: `""` = the browser's, or `en`, `ru`, `zh`, `de`, `es`, `fr`, `ja`, `pt`, `it`, `ko`, `ar` |
+| `fan_on` | false | Kraken Mount sets the fan target temperature (`/dev/icc_fan` byte 5; the console's controller stays on). Off: no fan thread |
+| `fan_target` | 75 (Quiet) | fan target in °C: 50..80 (lower = cooler, louder), or 91 = the console's default |
+| `fan_scope` | "games" | `games`: only while a game runs (a title in `running`); `always`: also in the menu |
+| `fan_reapply` | true | write the target again every 15 s when the read-back differs (firmware resets it on app launch/resume) |
+| `fan_restore_exit` | true | scope `games`: write the stock value back when the game exits |
+| `fan_restore_stop` | true | write the stock value back when Kraken Mount stops (`/api/quit`) |
+| `fan_per_game` | false | use `fan_games` |
+| `fan_games` | [] | `"PPSA01325=75"`: title id `=` target (as `fan_target`); bad items logged, skipped; a later item for a title replaces the earlier |
 
 Invalid values are logged and replaced by the default; a string item of an array (`scanpath`, `exclude`, `playgo_off`, `overlay_off`) that is not
 a valid value is logged and skipped, the other items stay (an array that does not parse, such as one with a number in it,
@@ -318,7 +327,11 @@ KEKCALL_CHECK probe once (`sys::kstuff_probe`, SMP `sm_kstuff_is_loaded`: `kstuf
 `kstuff probe: no answer (rax=0x.., carry=..)`) and wait (2 s poll, one toast, `waiting` in `/api/state` for
 the UI banner) until no `shadowmountplus.elf` process runs. Start-up never waits for kstuff: scan, register and
 mount do not need it, and some kstuff builds run games without answering the probe; a launch is the proof
-(see Launch). Then the launch watcher thread (started
+(see Launch). Then `fan::ready` (after the wait, `fan::sync` starts nothing before it: ShadowMount+ writes the same fan byte; a thread only while `fan_on`, 3 s
+tick: SoC/CPU/M.2 temperatures, the wanted target written when it changes or, `fan_reapply`, re-written every 15 s
+when the read-back differs; it writes the stock value back and ends when `fan_on` goes false (a failed restore is
+retried every 3 s for a minute, then left to `restore_on_stop`); `POST /api/settings` and each scan pass's config reload
+call `fan::sync` again). Then the launch watcher thread (started
 again after a `kevent` failure, 2 s or up to 60 s while it keeps failing at once; it adopts every sandbox
 with our layers or sandbox mounts, or a running title of ours, and republishes `running`. A game launched in
 that gap is adopted without an overlay). Loop every `scan_interval_seconds` or on
@@ -453,7 +466,7 @@ Title sound (`set_snd0info`, `sync_snd0info_if_changed`, SMP `update_snd0info`):
 `/user/appmeta/<TID>/snd0.at9`, one `UPDATE tbl_contentinfo SET snd0info = '/user/appmeta/' || titleId || '/snd0.at9'`
 whose `?1` is the comma-joined title ids (`instr` match, rows already pointing there are skipped), so any number of
 titles takes one write transaction, in `/system_data/priv/mms/app.db`, through `ps5/appdb.c` (`km_sqlite_exec1`) and the
-SQLite 3.46.1 amalgamation (opened read-write, never created, busy timeout 3 s, one mutex across threads). Run 200 ms
+SQLite 3.46.1 amalgamation (kept: 3.54.1 got "database is locked" on it at game launch; opened read-write, never created, busy timeout 3 s, one mutex across threads). Run 200 ms
 after a successful install call, 1500 ms after game launch, 200 ms after `NOTE_EXIT` and again after cleanup ends
 (the system rewrites the path), plus once per scan pass via `sync_snd0info_if_changed` when `app.db` or `app.db-wal`
 mtime/size changed since the last good sync (the registered titles minus games installed on the console, whose row
@@ -465,9 +478,10 @@ is the system's; a failed sync keeps the old stamp, so the next pass retries it)
 As before (SMP sm_fakelib port): unionfs of `caches/<TID>/fakelib` (when non-empty) over the sandbox's
 `<x>/common/lib` (the game's libs with ampr already copied on top, see Cache); one layer, no
 mount of the ampr dir. Also nullfs of `/data` at `<sandbox>/data`, plus a nullfs of every mounted
-`/mnt/usbN` / `/mnt/extN` at `<sandbox>/mnt/usbN` (pkg and packs on USB), and a read-only nullfs of
-`/preinst/common/font` at `<sandbox>/preinst/common/font` when it exists (the console's fonts for homebrew text, SMP
-`mount_sandbox_fonts`). Then, once the system's
+`/mnt/usbN` / `/mnt/extN` at `<sandbox>/mnt/usbN` (pkg and packs on USB). A homebrew (`scan::homebrew`: not CUSA or PPSA)
+gets a read-only nullfs of `/preinst/common/font` at `<sandbox>/preinst/common/font` when it exists (the console's fonts
+for homebrew text, SMP `mount_sandbox_fonts`; `Session::mount_fonts`), with or without an overlay: with an empty
+`fakelib/` the watcher still waits for `<x>/common/lib` and mounts only the fonts. Games get no font mount. Then, once the system's
 `<sandbox>/app0` is mounted: when it is read-only, a read-write nullfs of `/system_ex/app/<TID>` (the
 registered stack, backport unionfs included) over it; for a pkg game, a nullfs of the pkg's folder
 (from the `.done` stamp's "source") at `<sandbox>/app0/kraken`; ng opens the .pkg named in `/app0/kraken.image`.
@@ -497,9 +511,9 @@ the settings file) `Kraken Mount: <TID> did not start: kstuff is not running` (`
 logged when the probe was found wrong earlier in the run. Adopted sessions get no check.
 When a session's cleanup ends, `register::spawn_snd0info(<TID>, 0)` (own thread).
 No overlay when neither layer applies, and with an empty `fakelib/` (an `overlay_off` title) no sandbox mount at all
-(an installed title still gets its backport redirects).
+but a homebrew's fonts (an installed title still gets its backport redirects).
 A title whose `.done` kind is `installed` (`cache::stamp_kind`) gets the fakelib overlay, the `/data`, USB and
-font nullfs mounts and the backport redirects below only: no writable `/app0` (there is no `/system_ex/app/<TID>`
+(homebrew) font nullfs mounts and the backport redirects below only: no writable `/app0` (there is no `/system_ex/app/<TID>`
 of ours), no `/app0/kraken`; `/app0` stays the system's mount, with the backport's loose files redirected into it.
 
 Installed title with a backport (the `.done` stamp's `kind` is `installed` and it has a `backport`,
@@ -534,7 +548,10 @@ ampr_installed off (`cache::ng_dropped`: the `.ampr` state's `ampr` is `"drop"`)
 the same session also redirects every `libSceAmpr.sprx` (any case) the install has in `/app0/sce_module`,
 `/app0/fakelib` or `/app0/fakelib2` to the system's `/system/common/lib/libSceAmpr.sprx` (PLAIN,
 `nsfs::hide_ampr_plan`), and the backport's own `libSceAmpr.sprx` is not redirected; nothing when the system file
-is missing. ponytail: a backport dir redirected whole (OVERLAY) keeps a `libSceAmpr.sprx` inside it. A backport
+is missing. The system replaces its first nsfs `/app0` a few ms after mounting it (the namespace check answers
+EBUSY, the first one can list empty), so before exec an `/app0` without `eboot.bin`, two nsfs `/app0`s at once or
+that EBUSY (`Applied::NotReady`) is tried again, quietly; at exec, the last try, it is logged. Any other error stays
+final (a failed create's partial rollback is never retried into a `Done`). ponytail: a backport dir redirected whole (OVERLAY) keeps a `libSceAmpr.sprx` inside it. A backport
 redirect still recorded (live or kept after a failed delete) blocks deleting that backport
 (`launch::backport_in_use`, SMP `sm_pkg_backport_source_is_in_use`): `/api/backport/delete` answers 409 EBUSY.
 A record counts as in use while its namespace is live or cannot be verified; one whose namespace is verified gone
@@ -644,8 +661,12 @@ pub struct Settings { pub scan_paths: Vec<String>, pub exclude: Vec<String>, pub
   pub playgo_off: Vec<String>, pub overlay_off: Vec<String>, pub ampr_auto_update: bool,
   pub backports: bool, pub scan_interval_secs: u64, pub stability_wait_secs: u64, pub low_space_gb: u64,
   pub auto_remove_missing: bool, pub auto_remove_delay_secs: u64, pub notify: bool, pub log: bool, pub debug: bool,
-  pub ui_theme: String, pub ui_scheme: String, pub ui_sidebar_collapsed: bool, pub ui_lang: String }
+  pub ui_theme: String, pub ui_scheme: String, pub ui_sidebar_collapsed: bool, pub ui_lang: String,
+  pub fan_on: bool, pub fan_target: u8, pub fan_scope: String, pub fan_reapply: bool, pub fan_restore_exit: bool,
+  pub fan_restore_stop: bool, pub fan_per_game: bool, pub fan_games: Vec<String> }
 pub const UI_THEMES: &[&str]; pub const UI_SCHEMES: &[&str]; pub const UI_LANGS: &[&str]; // the ui.html LANGS codes
+pub const FAN_SCOPES: &[&str]; pub const FAN_STOCK: u8; // 91
+impl Settings { pub fn fan_target_for(&self, tid: Option<&str>) -> u8 } // fan_games entry when fan_per_game, else fan_target
 impl Default for Settings
 pub fn load() -> Settings;                       // creates the file with defaults when missing
 pub fn save(s: &Settings) -> std::io::Result<()>;
@@ -679,6 +700,8 @@ pub fn scan(roots: &[String], exclude: &[String], backports: bool, stability_wai
   installing: Option<&str> /* install::busy_tid: reserved at rank 0 */,
   ng_installed: &dyn Fn(&str) -> bool /* Settings::ng_installed: a debug FPKG install becomes a pkg source */) -> ScanResult;
 pub fn installed_pkg(src: &Source) -> bool;                 // Kind::Pkg at /user/app/<TID>/app.pkg (an install run through ng)  // memoizes pkg param reads by (path, size, mtime)
+pub fn own_ampr(pkg: &std::path::Path) -> Option<bool>;     // cache::pkg_own_ampr memoized by (path, size, mtime): such an install always runs through ng; None on an I/O error
+pub fn own_ampr_known(pkg: &std::path::Path) -> bool;       // the memo only (web: ng_forced, the /api/ng refusal), never a read
 pub fn cnt_offset(outer: &[u8]) -> Option<(u64, bool /* delta (LIH) */)>; // CNT header offset from the outer header
 pub fn classify(cnt: &[u8], delta: bool, category: &str) -> Option<(PkgKind, String /* content id */)>;
 pub fn excluded(path: &std::path::Path, exclude: &[String]) -> bool; // path is an exclude entry or under one (whole components)
@@ -694,6 +717,7 @@ pub const AMPR_DIR: &str = "/data/krakenmount/ampr";
 pub fn dir(tid: &str) -> std::path::PathBuf;
 pub fn peek_pkg(pkg: &std::path::Path) -> std::io::Result<(String, String, String)>; // title_id, name, version (via scan::parse_param)
 pub fn pkg_file(pkg: &std::path::Path, name: &str) -> std::io::Result<Vec<u8>>; // one file, e.g. "sce_sys/icon0.png"
+pub fn pkg_own_ampr(pkg: &std::path::Path) -> std::io::Result<bool>; // a libSceAmpr.sprx in its fakelib/ or fakelib2/
 pub enum Fresh { Fresh, Missing, Stale(String), Fakelib(String), Moved(std::path::PathBuf /* old source */) }
 pub fn relink(src: &Source, s: &Settings, from: &std::path::Path) -> std::io::Result<()>; // Moved: no rebuild
 pub fn pkg_id(pkg: &std::path::Path) -> std::io::Result<String>;   // sampled identity, see Cache
@@ -788,6 +812,12 @@ pub fn watch(titles: Arc<Mutex<HashSet<String>>>, running: Arc<Mutex<HashSet<Str
 pub fn backport_in_use(path: &std::path::Path) -> bool; // a backport redirect of ours reads from it
 // launch::nsfs is private to launch (apply, has, release, plan, hide_ampr_plan, in_use)
 
+// fan.rs (/dev/icc_fan target; no thread while fan_on is false)
+pub fn ready(state: &Arc<web::State>);          // main, after wait_ready: allows the thread, then sync
+pub fn sync(state: &Arc<web::State>);           // starts the fan thread when ready, fan_on and none runs; it ends by itself
+pub fn status() -> serde_json::Value;           // GET /api/fan
+pub fn restore_on_stop(s: &Settings);           // before exit: fan_restore_stop and this run wrote -> stock back
+
 // net.rs (blocking GET over sceHttp/sceSsl, 4 pinned root CAs; Err on non-200, sce error or > max bytes)
 pub fn https_get(url: &str, max: usize) -> std::io::Result<Vec<u8>>;
 
@@ -816,7 +846,9 @@ answers, and two copies would scan at once. The install fails and its marker mea
   mounted: bool (`/system_ex/app/<TID>` is a mount point, one mount table per request), source_present: bool (the source path exists),
   overlay_off: bool (listed in `overlay_off` and a folder or installed source),
   installed: bool (the title has an installed copy: on the installed row and on the sources it beat), installed_version: that copy's version|null,
-  ng_off: bool|null (the game sheet's ampr-emu-ng switch: on installed rows `!ng_installed` (an installed row run through ng reports `kind: "installed"`, its `path` is the `app.pkg`); on plain folders, while `inject_ampr` is on, `!ng_folder` (listed in `ampr_off`); null on the others),
+  ng_forced: bool (an installed row whose `app.pkg` carries its own ampr emulator, `scan::own_ampr`: runs through ng
+  whatever the switch says; the sheet locks the switch on and highlights why in its hint),
+  ng_off: bool|null (the game sheet's ampr-emu-ng switch: on installed rows `!ng_installed` (false when `ng_forced`) (an installed row run through ng reports `kind: "installed"`, its `path` is the `app.pkg`); on plain folders, while `inject_ampr` is on, `!ng_folder` (listed in `ampr_off`); null on the others),
   image: the `.exfat`/`.ffpkg`/`.ffpfs`/`.ffpfsc` file of an image game|null,
   retail: bool (only on the installed row of a retail install; 8 bytes of its app.pkg read per poll, ponytail)}],
 
@@ -832,7 +864,7 @@ answers, and two copies would scan at once. The install fails and its marker mea
   sends only changed keys), save,
   apply, rescan; 409 when a sent `overlay_off` names a pkg game of the library; 500 when `config.toml` cannot be
   read (every settings save refuses then, so the defaults never overwrite the file; invalid UTF-8 is read
-  lossily). A change of `ui_*` keys only does not wake the scan.
+  lossily). A change of `ui_*` or `fan_*` keys only does not wake the scan. Every save ends with `fan::sync`.
 - `POST /api/playgo/<TID>`, body exactly `on` or `off` -> removes the title from / adds it to `playgo_off`,
   saves, applies, rescans, logs `<TID>: PlayGo stub on|off`, 204; 404 for an invalid or absent library
   title, 400 for any other body.
@@ -841,10 +873,7 @@ answers, and two copies would scan at once. The install fails and its marker mea
   differs from `ampr_installed`. For a plain folder game: `off` adds the title to `ampr_off`, `on` removes it; 409
   while `inject_ampr` is off. As `/api/playgo` (`change_settings`), logs `<TID>: ampr-emu-ng on|off` when it
   changed, 204; 404 for an invalid or absent library title, 400 for any other body, 409 for any other title
-  (pkg, zstd or LZ4 folder).
-- `POST /api/overlay/<TID>`, body exactly `on` or `off` -> removes the title from / adds it to `overlay_off`,
-  as `/api/playgo` (shared `change_settings`), logs `<TID>: overlay on|off`, 204; 404 for an invalid or absent
-  library title, 400 for any other body (for a library title), 409 for `off` on a pkg game, 500 when the save fails.
+  (pkg, zstd or LZ4 folder) and for `off` on an install whose `app.pkg` carries its own ampr emulator (`ng_forced`).
 - `POST /api/self_update`, body `{"version":"<tag>"}` -> `update::install`: 200 `{}` once the ELF is downloaded
   and sent to elfldr; 400 for a missing version or one that is not the newer release found at start; 409 while an install runs or is queued, while a scan pass holds `State::work` (checked once the hold below is set), while
   a game runs (checked before the download and again before the send: the new copy's `take_port` would be refused) or another update runs or was sent less than 90 s ago; 503 when elfldr does not
@@ -905,6 +934,12 @@ answers, and two copies would scan at once. The install fails and its marker mea
   (the guards of `/api/delete`: `State::work` try-lock, its title not running, not queued or installing,
   `safe_delete_source`), then the path leaves `exclude`, 204; 404 when not excluded, 409 for an unreadable path or a
   guard, 500 when the delete or the save fails. When the path is the title's registered source (`cache::stamp_source`) and the registration is ours (`register::is_ours`; a source hidden by hand stays registered), the title is unmounted first (409 when busy) and uninstalled + forgotten after the delete, as `/api/delete`; a failed delete mounts it again (without a backport layer; the scan does not remount an excluded source). The title's cache stays (Purge). The Hidden screen's Delete.
+- `GET /api/fan` -> `{enabled, current, stock, applied, other, soc, cpu, m2, history, interval}`: `enabled` = the fan
+  thread runs; `current` the live target (one GET of `/dev/icc_fan`, null when it fails); `stock` (`fan_stock`, else 91);
+  `applied` what this run last wrote (null = none or restored); `other` = current != applied while applied is set;
+  `soc`/`cpu`/`m2` °C or null; `history` up to 200 SoC values (3 s apart, oldest first); `interval` 3. Without the
+  thread: temperatures null, history `[]`. The UI polls it every 3 s only while the Fan tab is shown and fan_on; while off, one read on opening the tab and on
+  a switch change (for `current` and `stock`).
 - `GET /api/qr` -> `{url, svg}`: `http://<LAN IP>:8097/` (the source address of a UDP socket connected to
   192.0.2.1, `lan_ip`; nothing is sent; else the request's Host when it is a LAN IPv4) and its QR code (the `qrcode`
   crate, as ps5-dump-forge), 404 without either. Fetched each time Settings opens. Shown inside Settings > Appearance, after a separator on the right of its rows (hidden under 700px).
@@ -957,13 +992,14 @@ answers, and two copies would scan at once. The install fails and its marker mea
     dropped, scan loop woken. Logged `<TID>: uninstalled from the web API, <path> kept and excluded`.
     ponytail: a non-UTF-8 source path is excluded by its lossy text, which then matches nothing.
   - `games/fakelib {title_id, mode}` (`disabled` = overlay off; `full` or `default` = on; `emulators` 501 ENOTSUP;
-    other 400 EINVAL) or `{title_id, ignore_global_fakelib: bool}` (true = off; `mode` wins when both) -> as
-    `/api/overlay` (`set_overlay`: invalid title id 404 ENOENT, off for a pkg of the library 409 EPERM) ->
+    other 400 EINVAL) or `{title_id, ignore_global_fakelib: bool}` (true = off; `mode` wins when both) -> adds the
+    title to / removes it from `overlay_off`, logs `<TID>: overlay on|off` (`set_overlay`: invalid title id 404 ENOENT,
+    off for a pkg of the library 409 EPERM, a failed save 500) ->
     `{status, fakelib_mode, saved: true, applies_on_next_launch: true, listed}`. A valid title id not in the library
     (`listed: false`) is still put in or taken off `overlay_off` and saved: a launcher sets it before its title folder
     is first scanned (scans wait while the launcher runs), so the first build already makes an empty `fakelib/`
     (`inputs_key` holds `overlay_off`). ponytail: such a title that turns out to be a pkg keeps its overlay
-    (`cache::overlay_off` ignores pkg sources). `/api/overlay` stays 404 for a title not in the library.
+    (`cache::overlay_off` ignores pkg sources). The only way to set `overlay_off`: the game sheet has no switch.
 - `GET /api/install` -> `{current: Job|null, queue: [id], results: [[id, text]], installable: [row], kept: [row]}`
   (see Install). Job = `{id, title_id, name, kind: "game"|"update"|"patch"|"dlc", done_bytes, total_bytes,
   phase: "wait"|"download"|"install", error}` (`error` is always null, reserved: a job's error is in `results`); `results` = the last result per source path: `done`, `cancelled` or
@@ -1002,7 +1038,8 @@ answers, and two copies would scan at once. The install fails and its marker mea
 - `GET /icon/<TID>` icon0.png, `GET /pic/<TID>` pic0.png (or pic1.png): from the source's sce_sys, fallback
   `/user/appmeta/<TID>/`, then (pkg) from the .pkg itself via `cache::pkg_file`; 404 when none. Keyed by title id; the UI must re-request when the title id appears.
 - `GET /file/data/...` only with `debug=1`. `POST /api/quit`: loopback with an empty body (a newer copy
-  taking over) or body `shutdown` from any host (the UI's Stop button, toast "Kraken Mount stopped"); 409 while a game runs or an install runs or is queued, and (a newer copy only) while a scan pass holds `State::work`:
+  taking over) or body `shutdown` from any host (the UI's Stop button, toast "Kraken Mount stopped"); both call `fan::restore_on_stop` right before the exit (not the
+  port-taken exit of `rebind`: the newer copy owns the fan then); 409 while a game runs or an install runs or is queued, and (a newer copy only) while a scan pass holds `State::work`:
   quitting mid-build would leave a cache without `.built`; once taken, the lock is held until exit. A copy loaded by
   hand or by a payload manager during a build longer than `take_port`'s 5 s therefore exits with the port-busy toast.
 

@@ -274,6 +274,10 @@ pub enum Applied {
     NotNsfs,
     /// This many redirects are in place (0: nothing in the backport outside fakelib/fakelib2).
     Done(usize),
+    /// The nsfs /app0 is not the final one yet: no eboot.bin in it (the system's first one can list
+    /// empty), or it is being replaced (a second one replaces it a few ms later: two at once, or the
+    /// namespace check after opening nsfsctl answers EBUSY). Tried again until exec.
+    NotReady,
 }
 
 /// SMP sm_pkg_backport_on_sandbox_ready for sandbox `sandbox` of `tid`: redirects `backport` into its
@@ -309,10 +313,11 @@ pub fn apply(tid: &str, sandbox: &str, backport: Option<&Path>, hide_ampr: bool)
     }
     let (app0, ns) = match resolve_app0(tid) {
         Err(e) if e.raw_os_error() == Some(libc::ENOENT) => return Ok(Applied::NotNsfs),
+        Err(e) if e.raw_os_error() == Some(libc::EBUSY) => return Ok(Applied::NotReady),
         r => r?,
     };
-    if app0 != own {
-        return Err(os_err(libc::EBUSY));
+    if app0 != own || !Path::new(&app0).join("eboot.bin").exists() {
+        return Ok(Applied::NotReady);
     }
     let mut plan = match backport {
         Some(b) => plan(b, Path::new(&app0))?,
@@ -331,8 +336,11 @@ pub fn apply(tid: &str, sandbox: &str, backport: Option<&Path>, hide_ampr: bool)
     let fd = ctl.as_raw_fd();
     let mut a = Active { tid: tid.to_string(), root: backport.map(Path::to_path_buf), app0, ns, dsts: Vec::new() };
     // Resolved before nsfsctl was opened: never into a namespace replaced in the meantime.
-    if !status(&a)? {
-        return Ok(Applied::NotNsfs);
+    match status(&a) {
+        Ok(true) => {}
+        Ok(false) => return Ok(Applied::NotNsfs),
+        Err(e) if e.raw_os_error() == Some(libc::EBUSY) => return Ok(Applied::NotReady),
+        Err(e) => return Err(e),
     }
     for r in &plan {
         match create(fd, r) {

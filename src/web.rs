@@ -453,7 +453,7 @@ fn change_settings(state: &State, what: &str, f: impl FnOnce(&mut Settings) -> b
 }
 
 /// One request; `smp`: it came in on SMP_PORT, which answers only /api/v1.
-fn handle(state: &State, mut conn: TcpStream, smp: bool) -> std::io::Result<()> {
+fn handle(state: &Arc<State>, mut conn: TcpStream, smp: bool) -> std::io::Result<()> {
     conn.set_read_timeout(Some(Duration::from_secs(5)))?;
     conn.set_write_timeout(Some(Duration::from_secs(10)))?;
     let loopback = conn.peer_addr().map(|a| a.ip().is_loopback()).unwrap_or(false);
@@ -539,7 +539,7 @@ fn read_request(conn: &mut TcpStream) -> std::io::Result<Result<(String, Vec<u8>
     }
 }
 
-fn route(state: &State, head: &str, body: &[u8], loopback: bool) -> Reply {
+fn route(state: &Arc<State>, head: &str, body: &[u8], loopback: bool) -> Reply {
     let mut parts = head.lines().next().unwrap_or("").split(' ');
     let method = parts.next().unwrap_or("");
     let target = parts.next().unwrap_or("");
@@ -596,12 +596,15 @@ fn route(state: &State, head: &str, body: &[u8], loopback: bool) -> Reply {
                 };
                 std::mem::forget(work);
             }
-            let toast = user && state.settings.lock().unwrap().notify;
+            let settings = state.settings.lock().unwrap().clone();
+            let toast = user && settings.notify;
             log!("{}", if user { "shut down from the web UI" } else { "quit requested by a newer copy" });
             std::thread::spawn(move || {
                 if toast {
                     sys::notify(crate::i18n::stopped(crate::i18n::lang()));
                 }
+                // A newer copy's fan thread takes over after this.
+                crate::fan::restore_on_stop(&settings);
                 std::thread::sleep(Duration::from_millis(200));
                 std::process::exit(0)
             });
@@ -619,7 +622,6 @@ fn route(state: &State, head: &str, body: &[u8], loopback: bool) -> Reply {
             no_content()
         }
         ("POST", p) if p.starts_with("/api/playgo/") => post_playgo(state, &p["/api/playgo/".len()..], body),
-        ("POST", p) if p.starts_with("/api/overlay/") => post_overlay(state, &p["/api/overlay/".len()..], body),
         ("POST", p) if p.starts_with("/api/ng/") => post_ng(state, &p["/api/ng/".len()..], body),
         ("POST", p) if p.starts_with("/api/v1/") => v1(state, &p["/api/v1/".len()..], body),
         ("POST", p) if p.starts_with("/api/rebuild/") => rebuild(state, &p["/api/rebuild/".len()..]),
@@ -627,6 +629,7 @@ fn route(state: &State, head: &str, body: &[u8], loopback: bool) -> Reply {
         ("POST", p) if p.starts_with("/api/launch/") => launch(state, &p["/api/launch/".len()..]),
         ("POST", p) if p.starts_with("/api/close/") => close(state, &p["/api/close/".len()..]),
         ("GET", "/api/qr") => qr(head),
+        ("GET", "/api/fan") => reply(200, "application/json", crate::fan::status().to_string()),
         ("POST", p) if p.starts_with("/api/hide/") => match uninstall_keep(state, &p["/api/hide/".len()..], Some(body)) {
             Ok(_) => no_content(),
             Err(f) => f.text(),
@@ -656,7 +659,7 @@ fn route(state: &State, head: &str, body: &[u8], loopback: bool) -> Reply {
     }
 }
 
-fn post_settings(state: &State, body: &[u8]) -> Reply {
+fn post_settings(state: &Arc<State>, body: &[u8]) -> Reply {
     // Held across the save: a concurrent /api/playgo change is not lost.
     let mut cur = state.settings.lock().unwrap();
     let file = match config::try_load() {
@@ -721,6 +724,7 @@ fn post_settings(state: &State, body: &[u8]) -> Reply {
     if rescan {
         state.wake();
     }
+    crate::fan::sync(state);
     no_content()
 }
 
@@ -789,6 +793,9 @@ fn post_ng(state: &State, tid: &str, body: &[u8]) -> Reply {
     if src.kind != Kind::Installed && !crate::scan::installed_pkg(&src) {
         return reply(409, "text/plain", "not an installed game or a plain folder game");
     }
+    if !on && crate::scan::installed_pkg(&src) && crate::scan::own_ampr_known(&src.path) {
+        return reply(409, "text/plain", "its package carries its own ampr emulator: it always runs through ampr-emu-ng");
+    }
     let r = change_settings(state, &format!("{tid}: ampr-emu-ng"), |s| {
         let differs = on != s.ampr_installed;
         set_member(&mut s.ampr_installed_on, tid, on && differs) | set_member(&mut s.ampr_installed_off, tid, !on && differs)
@@ -804,7 +811,8 @@ fn post_ng(state: &State, tid: &str, body: &[u8]) -> Reply {
     }
 }
 
-/// The fakelib overlay of one title on (`off` false) or off (overlay_off). Off is refused for a pkg:
+/// The fakelib overlay of one title on (`off` false) or off (overlay_off; only launchers set it, through
+/// /api/v1/games/fakelib: the game sheet has no switch). Off is refused for a pkg:
 /// it needs ampr-emu-ng's pkg mode. `unlisted`: a valid title id not in the library is set too
 /// (games/fakelib: a launcher sets it before the title's folder is first scanned, which waits while
 /// the launcher runs, so the first build and launch already go without the overlay); else 404.
@@ -827,20 +835,6 @@ fn set_overlay(state: &State, tid: &str, off: bool, unlisted: bool) -> Result<bo
         log!("{tid}: overlay {}{}", if off { "off" } else { "on" }, if src.is_none() { " (not in the library yet)" } else { "" });
     }
     Ok(src.is_some())
-}
-
-/// POST /api/overlay/<TID>, body `on` or `off`.
-fn post_overlay(state: &State, tid: &str, body: &[u8]) -> Reply {
-    let off = match body {
-        b"on" => false,
-        b"off" => true,
-        _ if !crate::scan::valid_tid(tid) || state.source(tid).is_none() => return not_found(),
-        _ => return reply(400, "text/plain", "expected on or off"),
-    };
-    match set_overlay(state, tid, off, false) {
-        Ok(_) => no_content(),
-        Err(f) => f.text(),
-    }
 }
 
 /// Serves an absolute path under /data (no traversal above /data). Whole file: first 256 KiB as
@@ -956,8 +950,11 @@ fn api_state(state: &State) -> Vec<u8> {
         v["installed"] = have.is_some().into();
         // The game sheet's ampr-emu-ng switch: installed rows and plain folders (null on the others).
         let installed_row = g.src.kind == Kind::Installed || crate::scan::installed_pkg(&g.src);
+        // Its package carries its own ampr emulator: always through ng, the switch locked on.
+        let forced = crate::scan::installed_pkg(&g.src) && crate::scan::own_ampr_known(&g.src.path);
+        v["ng_forced"] = forced.into();
         v["ng_off"] = if installed_row {
-            Some(!settings.ng_installed(&g.src.title_id))
+            Some(!forced && !settings.ng_installed(&g.src.title_id))
         } else if g.src.kind == Kind::Folder(Packing::Plain) && settings.inject_ampr {
             // A plain folder (ampr_off); zstd/LZ4 folders cannot start without it: no switch.
             Some(!settings.ng_folder(&g.src.title_id))
