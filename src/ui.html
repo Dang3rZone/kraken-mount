@@ -1735,7 +1735,7 @@ var MSG = {
     hdAllTitle: 'Unhide all games?', hdAllText: '{n} hidden entries go back into the scan, including folders excluded by hand in config.toml. Their games return to the home screen.',
     hdLoadFailed: 'Could not load hidden games: {error}', hdUnhideFailed: 'Could not unhide: {error}',
     filesTab: 'Files', flRoots: 'Scan folders', flUp: 'Up', flOpen: 'Open',
-    flExclude: 'Exclude', flInclude: 'Include', flExcluded: 'Excluded',
+    flExclude: 'Exclude', flInclude: 'Include', flExcluded: 'Excluded', flIncluded: 'Included',
     flHint: 'Exclude keeps a folder or file out of the scan, Include brings one back, even inside an excluded folder. The scan only looks in the scan folders and one folder below them.',
     flEmpty: 'This folder is empty.', flTruncated: 'Only the first {n} entries are shown.',
     flLoadFailed: 'Could not open the folder: {error}', flSetFailed: 'Could not change it: {error}',
@@ -1928,7 +1928,7 @@ var MSG = {
     hdAllTitle: 'Вернуть все игры?', hdAllText: 'Скрытые записи ({n}) снова попадут в сканирование, включая папки, исключённые вручную в config.toml. Их игры вернутся на главный экран.',
     hdLoadFailed: 'Не удалось загрузить скрытые игры: {error}', hdUnhideFailed: 'Не удалось вернуть: {error}',
     filesTab: 'Файлы', flRoots: 'Папки сканирования', flUp: 'Вверх', flOpen: 'Открыть',
-    flExclude: 'Исключить', flInclude: 'Включить', flExcluded: 'Исключено',
+    flExclude: 'Исключить', flInclude: 'Включить', flExcluded: 'Исключено', flIncluded: 'Включено',
     flHint: '«Исключить» убирает папку или файл из сканирования, «Включить» возвращает их, даже внутри исключённой папки. Сканируются только папки сканирования и папки на один уровень ниже.',
     flEmpty: 'Папка пуста.', flTruncated: 'Показаны только первые {n} элементов.',
     flLoadFailed: 'Не удалось открыть папку: {error}', flSetFailed: 'Не удалось изменить: {error}',
@@ -2156,7 +2156,7 @@ var MSG = {
     hdAllTitle: '取消隐藏所有游戏？', hdAllText: '{n} 个已隐藏的条目将重新参与扫描，包括在 config.toml 中手动排除的文件夹。这些游戏会回到主屏幕。',
     hdLoadFailed: '无法加载已隐藏的游戏：{error}', hdUnhideFailed: '无法取消隐藏：{error}',
     filesTab: '文件', flRoots: '扫描文件夹', flUp: '上一级', flOpen: '打开',
-    flExclude: '排除', flInclude: '包含', flExcluded: '已排除',
+    flExclude: '排除', flInclude: '包含', flExcluded: '已排除', flIncluded: '已包含',
     flHint: '排除会让文件夹或文件不再被扫描，包含会将其恢复，即使位于已排除的文件夹中。扫描只查看扫描文件夹及其下一层文件夹。',
     flEmpty: '此文件夹为空。', flTruncated: '仅显示前 {n} 项。',
     flLoadFailed: '无法打开文件夹：{error}', flSetFailed: '无法更改：{error}',
@@ -2384,7 +2384,7 @@ var MSG = {
     hdAllTitle: 'Alle Spiele einblenden?', hdAllText: '{n} ausgeblendete Einträge kommen wieder in den Scan, auch von Hand in config.toml ausgeschlossene Ordner. Ihre Spiele erscheinen wieder auf dem Startbildschirm.',
     hdLoadFailed: 'Ausgeblendete Spiele konnten nicht geladen werden: {error}', hdUnhideFailed: 'Einblenden fehlgeschlagen: {error}',
     filesTab: 'Dateien', flRoots: 'Scan-Ordner', flUp: 'Nach oben', flOpen: 'Öffnen',
-    flExclude: 'Ausschließen', flInclude: 'Einschließen', flExcluded: 'Ausgeschlossen',
+    flExclude: 'Ausschließen', flInclude: 'Einschließen', flExcluded: 'Ausgeschlossen', flIncluded: 'Eingeschlossen',
     flHint: 'Ausschließen nimmt einen Ordner oder eine Datei aus dem Scan, Einschließen holt sie zurück, auch in einem ausgeschlossenen Ordner. Der Scan sieht nur in die Scan-Ordner und eine Ordnerebene darunter.',
     flEmpty: 'Dieser Ordner ist leer.', flTruncated: 'Nur die ersten {n} Einträge werden angezeigt.',
     flLoadFailed: 'Ordner konnte nicht geöffnet werden: {error}', flSetFailed: 'Änderung fehlgeschlagen: {error}',
@@ -2612,7 +2612,7 @@ var MSG = {
     hdAllTitle: '¿Mostrar todos los juegos?', hdAllText: '{n} entradas ocultas vuelven al escaneo, incluidas las carpetas excluidas a mano en config.toml. Sus juegos vuelven a la pantalla de inicio.',
     hdLoadFailed: 'No se pudieron cargar los juegos ocultos: {error}', hdUnhideFailed: 'No se pudo mostrar: {error}',
     filesTab: 'Archivos', flRoots: 'Carpetas de escaneo', flUp: 'Subir', flOpen: 'Abrir',
-    flExclude: 'Excluir', flInclude: 'Incluir', flExcluded: 'Excluido',
+    flExclude: 'Excluir', flInclude: 'Incluir', flExcluded: 'Excluido', flIncluded: 'Incluido',
     flHint: 'Excluir deja una carpeta o un archivo fuera del escaneo, Incluir lo devuelve, incluso dentro de una carpeta excluida. El escaneo solo mira las carpetas de escaneo y un nivel de carpetas por debajo.',
     flEmpty: 'Esta carpeta está vacía.', flTruncated: 'Solo se muestran las primeras {n} entradas.',
     flLoadFailed: 'No se pudo abrir la carpeta: {error}', flSetFailed: 'No se pudo cambiar: {error}',
@@ -2840,7 +2840,7 @@ var MSG = {
     hdAllTitle: 'Réafficher tous les jeux ?', hdAllText: '{n} entrées masquées reviennent dans l\'analyse, y compris les dossiers exclus à la main dans config.toml. Leurs jeux reviennent sur l\'écran d\'accueil.',
     hdLoadFailed: 'Impossible de charger les jeux masqués : {error}', hdUnhideFailed: 'Impossible de réafficher : {error}',
     filesTab: 'Fichiers', flRoots: "Dossiers d'analyse", flUp: 'Remonter', flOpen: 'Ouvrir',
-    flExclude: 'Exclure', flInclude: 'Inclure', flExcluded: 'Exclu',
+    flExclude: 'Exclure', flInclude: 'Inclure', flExcluded: 'Exclu', flIncluded: 'Inclus',
     flHint: "Exclure retire un dossier ou un fichier de l'analyse, Inclure le rétablit, même dans un dossier exclu. L'analyse ne regarde que les dossiers d'analyse et un niveau de dossiers en dessous.",
     flEmpty: 'Ce dossier est vide.', flTruncated: 'Seules les {n} premières entrées sont affichées.',
     flLoadFailed: "Impossible d'ouvrir le dossier : {error}", flSetFailed: 'Impossible de modifier : {error}',
@@ -3068,7 +3068,7 @@ var MSG = {
     hdAllTitle: 'すべてのゲームを再表示しますか？', hdAllText: '非表示の {n} 件がスキャン対象に戻ります。config.toml で手動で除外したフォルダーも含みます。それらのゲームはホーム画面に戻ります。',
     hdLoadFailed: '非表示のゲームを読み込めませんでした: {error}', hdUnhideFailed: '再表示できませんでした: {error}',
     filesTab: 'ファイル', flRoots: 'スキャンフォルダー', flUp: '上へ', flOpen: '開く',
-    flExclude: '除外', flInclude: '含める', flExcluded: '除外中',
+    flExclude: '除外', flInclude: '含める', flExcluded: '除外中', flIncluded: '含めています',
     flHint: '除外するとフォルダーやファイルはスキャンされなくなり、含めると除外したフォルダーの中でも元に戻ります。スキャンはスキャンフォルダーとその1階層下のフォルダーだけを見ます。',
     flEmpty: 'このフォルダーは空です。', flTruncated: '最初の {n} 件だけを表示しています。',
     flLoadFailed: 'フォルダーを開けませんでした: {error}', flSetFailed: '変更できませんでした: {error}',
@@ -3296,7 +3296,7 @@ var MSG = {
     hdAllTitle: 'Reexibir todos os jogos?', hdAllText: '{n} entradas ocultas voltam à varredura, incluindo pastas excluídas à mão no config.toml. Os jogos delas voltam à tela inicial.',
     hdLoadFailed: 'Não foi possível carregar os jogos ocultos: {error}', hdUnhideFailed: 'Não foi possível reexibir: {error}',
     filesTab: 'Arquivos', flRoots: 'Pastas de varredura', flUp: 'Subir', flOpen: 'Abrir',
-    flExclude: 'Excluir', flInclude: 'Incluir', flExcluded: 'Excluído',
+    flExclude: 'Excluir', flInclude: 'Incluir', flExcluded: 'Excluído', flIncluded: 'Incluído',
     flHint: 'Excluir deixa uma pasta ou um arquivo fora da varredura, Incluir traz de volta, mesmo dentro de uma pasta excluída. A varredura só olha as pastas de varredura e um nível de pastas abaixo delas.',
     flEmpty: 'Esta pasta está vazia.', flTruncated: 'Só as primeiras {n} entradas são mostradas.',
     flLoadFailed: 'Não foi possível abrir a pasta: {error}', flSetFailed: 'Não foi possível alterar: {error}',
@@ -3524,7 +3524,7 @@ var MSG = {
     hdAllTitle: 'Mostrare di nuovo tutti i giochi?', hdAllText: '{n} voci nascoste tornano nella scansione, comprese le cartelle escluse a mano in config.toml. I loro giochi tornano nella schermata Home.',
     hdLoadFailed: 'Impossibile caricare i giochi nascosti: {error}', hdUnhideFailed: 'Impossibile mostrare di nuovo: {error}',
     filesTab: 'File', flRoots: 'Cartelle di scansione', flUp: 'Su', flOpen: 'Apri',
-    flExclude: 'Escludi', flInclude: 'Includi', flExcluded: 'Escluso',
+    flExclude: 'Escludi', flInclude: 'Includi', flExcluded: 'Escluso', flIncluded: 'Incluso',
     flHint: 'Escludi toglie una cartella o un file dalla scansione, Includi lo riporta, anche dentro una cartella esclusa. La scansione guarda solo le cartelle di scansione e un livello di cartelle sotto.',
     flEmpty: 'Questa cartella è vuota.', flTruncated: 'Sono mostrate solo le prime {n} voci.',
     flLoadFailed: 'Impossibile aprire la cartella: {error}', flSetFailed: 'Impossibile modificare: {error}',
@@ -3752,7 +3752,7 @@ var MSG = {
     hdAllTitle: '모든 게임의 숨김을 해제할까요?', hdAllText: '숨긴 항목 {n}개가 다시 스캔 대상이 됩니다. config.toml에서 직접 제외한 폴더도 포함됩니다. 해당 게임은 홈 화면으로 돌아옵니다.',
     hdLoadFailed: '숨긴 게임을 불러올 수 없습니다: {error}', hdUnhideFailed: '숨김 해제 실패: {error}',
     filesTab: '파일', flRoots: '스캔 폴더', flUp: '위로', flOpen: '열기',
-    flExclude: '제외', flInclude: '포함', flExcluded: '제외됨',
+    flExclude: '제외', flInclude: '포함', flExcluded: '제외됨', flIncluded: '포함됨',
     flHint: '제외하면 폴더나 파일이 스캔에서 빠지고, 포함하면 제외된 폴더 안에서도 다시 스캔됩니다. 스캔은 스캔 폴더와 그 바로 아래 폴더만 확인합니다.',
     flEmpty: '이 폴더는 비어 있습니다.', flTruncated: '처음 {n}개 항목만 표시됩니다.',
     flLoadFailed: '폴더를 열 수 없습니다: {error}', flSetFailed: '변경할 수 없습니다: {error}',
@@ -3980,7 +3980,7 @@ var MSG = {
     hdAllTitle: 'إظهار كل الألعاب؟', hdAllText: 'تعود {n} من العناصر المخفية إلى الفحص، بما فيها المجلدات المستبعدة يدويًا في config.toml. وتعود ألعابها إلى الشاشة الرئيسية.',
     hdLoadFailed: 'تعذّر تحميل الألعاب المخفية: {error}', hdUnhideFailed: 'تعذّر إظهار اللعبة: {error}',
     filesTab: 'الملفات', flRoots: 'مجلدات المسح', flUp: 'لأعلى', flOpen: 'فتح',
-    flExclude: 'استبعاد', flInclude: 'تضمين', flExcluded: 'مستبعد',
+    flExclude: 'استبعاد', flInclude: 'تضمين', flExcluded: 'مستبعد', flIncluded: 'مضمَّن',
     flHint: 'الاستبعاد يُخرج مجلدًا أو ملفًا من المسح، والتضمين يعيده حتى داخل مجلد مستبعد. يمر المسح على مجلدات المسح ومستوى واحد من المجلدات تحتها فقط.',
     flEmpty: 'هذا المجلد فارغ.', flTruncated: 'تُعرض أول {n} عناصر فقط.',
     flLoadFailed: 'تعذّر فتح المجلد: {error}', flSetFailed: 'تعذّر التغيير: {error}',
@@ -4668,17 +4668,18 @@ $('hdall').onclick = function () {
 // Files screen: one folder (POST /api/files; '' = the scan roots), Open / Exclude / Include per
 // entry. Exclude and Include go through /api/v1/manual/remove and add, which follow quer3q's
 // include rules (web.rs set_excluded), so the tab never edits `exclude` or `include` itself.
-var filesDir = '', filesData = null, filesReq = 0;
+var filesDir = '', filesData = null, filesReq = 0, filesRoots = [];
 function renderFiles(d) {
   var box = $('fllist'), list = d && Array.isArray(d.entries) ? d.entries : [];
   // The focused button's (kind, path), so a reload after Exclude keeps the focus on its row.
   var a = document.activeElement, fk = a && $('files').contains(a) ? a.getAttribute('data-fl') : null;
   box.textContent = '';
   list.forEach(function (f) {
-    var row = el('div', 'bprow'), name = el('div', 'bpname'), mark = el('span', 'bpstate', t('flExcluded'));
+    var row = el('div', 'bprow'), name = el('div', 'bpname');
+    var mark = el('span', 'bpstate' + (f.included ? ' on' : ''), t(f.included ? 'flIncluded' : 'flExcluded'));
     name.appendChild(el('b', null, f.dir ? f.name + '/' : f.name));
     name.appendChild(el('span', null, f.dir ? '' : fmtSize(f.size)));
-    mark.hidden = !f.excluded;
+    mark.hidden = !f.excluded && !f.included;
     row.appendChild(name); row.appendChild(mark);
     if (f.dir) {
       var open = el('button', 'small', t('flOpen'));
@@ -4717,6 +4718,7 @@ async function loadFiles(dir) {
     live($('flmsg'), null);
     filesDir = d.path || '';
     filesData = d;
+    if (!d.path) filesRoots = (d.entries || []).map(function (f) { return f.path; });
     renderFiles(d);
   } catch (e) {
     if (req === filesReq) live($('flmsg'), function () { return t('flLoadFailed', { error: e.message }); });
@@ -4736,6 +4738,11 @@ async function setExcluded(path, on) {
   schedule(200);
 }
 $('flroots').onclick = function () { loadFiles(''); };
+// Circle / Backspace: one folder back, to the roots from a scan root or a folder outside them.
+function filesBack() {
+  var p = filesData.path, under = filesRoots.some(function (r) { return p.indexOf(r + '/') === 0; });
+  loadFiles(under && filesData.parent ? filesData.parent : '');
+}
 $('flup').onclick = function () { if (filesData && filesData.parent) loadFiles(filesData.parent); };
 $('m-hide').onclick = function () {
   var g = openTid && findGame(openTid);
@@ -6231,6 +6238,9 @@ document.addEventListener('keydown', function (e) {
   }
   if (k === 'Escape' && t === $('q') && t.value) { e.preventDefault(); t.value = ''; setQuery(''); return; }
   if (k === '/' && !typing && !$('library').hidden) { e.preventDefault(); $('q').focus(); return; }
+  if ((k === 'Escape' || (k === 'Backspace' && !typing)) && !$('files').hidden && filesData && filesData.path) {
+    e.preventDefault(); filesBack(); return;
+  }
   if (k === 'Escape' || (k === 'Backspace' && !typing)) {
     if ($('library').hidden) { e.preventDefault(); setView('library'); $('tab-library').focus(); }
     return;

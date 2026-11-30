@@ -1807,7 +1807,8 @@ const LIST_MAX: usize = 10_000;
 /// POST /api/files, body = a folder (empty = the scan roots that exist): the Files tab's listing,
 /// a port of ps5-dump-forge's listing::list_dir. Folders first, then by name; non-UTF-8 and
 /// unreadable entries left out; each with `excluded` (scan::excluded) so the tab shows what the scan
-/// skips. The tab includes and excludes through /api/v1/manual/{add,remove}.
+/// skips, and `included` when the entry is itself an `include` entry the scan sees. The tab
+/// includes and excludes through /api/v1/manual/{add,remove}.
 /// ponytail: a link keeps its own path (the one the scan and `exclude` see), not its target's; a
 /// truncated listing is the first 10,000 the folder yields, sorted, not the first 10,000 by name.
 fn files(state: &State, body: &[u8]) -> Reply {
@@ -1818,9 +1819,12 @@ fn files(state: &State, body: &[u8]) -> Reply {
         (s.exclude.clone(), s.include.clone(), roots)
     };
     let excluded = |p: &Path| crate::scan::excluded(p, &exclude, &include);
+    // `included`: the entry is an `include` entry itself and scanned (so not a tie with `exclude`).
+    let included = |p: &Path| !excluded(p) && include.iter().any(|i| Path::new(i) == p);
     if path.is_empty() {
         let entries: Vec<_> = roots.iter().filter(|r| Path::new(r).is_dir())
-            .map(|r| serde_json::json!({"name": r, "path": r, "dir": true, "size": null, "link": false, "excluded": excluded(Path::new(r))}))
+            .map(|r| serde_json::json!({"name": r, "path": r, "dir": true, "size": null, "link": false,
+                "excluded": excluded(Path::new(r)), "included": included(Path::new(r))}))
             .collect();
         return reply(200, "application/json", serde_json::json!({"path": null, "parent": null, "entries": entries, "truncated": false}).to_string());
     }
@@ -1846,7 +1850,7 @@ fn files(state: &State, body: &[u8]) -> Reply {
     entries.sort_by(|a, b| b.2.cmp(&a.2).then_with(|| a.0.cmp(&b.0)));
     let entries: Vec<_> = entries.into_iter().map(|(name, full, is_dir, len, link)| serde_json::json!({
         "name": name, "path": full.to_string_lossy(), "dir": is_dir, "size": (!is_dir).then_some(len), "link": link,
-        "excluded": excluded(&full),
+        "excluded": excluded(&full), "included": included(&full),
     })).collect();
     let parent = dir.parent().map(|p| p.to_string_lossy().into_owned());
     reply(200, "application/json", serde_json::json!({"path": dir.to_string_lossy(), "parent": parent, "entries": entries,
