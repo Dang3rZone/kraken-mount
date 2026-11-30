@@ -670,9 +670,6 @@ button.rail-toggle:hover { background: var(--surface-2); color: var(--ink); }
 .rail .rail-item .icon { width: 1.4rem; height: 1.4rem; }
 /* --line: --surface-2 is too close to --rail in the light themes. Pointer devices only: a tap leaves no stuck hover. */
 @media (hover: hover) { .rail .rail-item:hover { background: var(--line); color: var(--ink); } }
-/* Stop: red like Delete, without its fill (it asks first and a restart brings everything back). */
-.rail .rail-item.stop { color: var(--danger); }
-@media (hover: hover) { .rail .rail-item.stop:hover { background: var(--danger-bg); color: var(--danger); box-shadow: inset 0 0 0 1px var(--danger); } }
 .rail .rail-item[aria-selected="true"] { background: var(--accent-soft); color: var(--ink); font-weight: 600; }
 .rail .rail-item[aria-selected="true"] .icon { color: var(--accent); }
 .rail-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
@@ -1183,8 +1180,6 @@ html.kbd button.drive:focus, html.kbd .segmented button:focus, html.kbd button.s
   background: var(--accent); border-color: var(--accent); box-shadow: none; color: var(--accent-ink);
 }
 html.kbd .rail .rail-item:focus .icon { color: var(--accent-ink); }
-html.kbd .rail .rail-item.stop:focus { background: var(--danger); border-color: var(--danger); color: var(--danger-ink); }
-html.kbd .rail .rail-item.stop:focus .icon { color: var(--danger-ink); }
 html.kbd .seg-opt:focus .count, html.kbd .seg-opt[aria-pressed="true"]:focus .count { background: var(--accent-ink); color: var(--accent); }
 .search:focus, .row textarea:focus, .row input[type="number"]:focus, html.kbd .row select:focus { background-color: var(--accent-soft); border-color: transparent; }
 html.kbd .row:focus-within { background: var(--accent-soft); border-radius: var(--radius-sm); }
@@ -1240,7 +1235,7 @@ html.kbd .sheet button.primary:focus { background: var(--accent); border-color: 
     </button>
   </div>
   <div class="top-actions">
-    <button class="rail-item stop" id="stop" type="button" title="Stop Kraken Mount" data-i18n-title="stopApp">
+    <button class="rail-item" id="stop" type="button" title="Stop Kraken Mount" data-i18n-title="stopApp">
       <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg>
       <span class="stop-label rail-label" data-i18n="stop">Stop</span>
     </button>
