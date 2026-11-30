@@ -945,6 +945,14 @@ button.swatch[aria-checked="true"] { border-color: transparent; box-shadow: none
 .bprow code { flex: 2 1 20rem; min-width: 0; color: var(--ink-2); font: 1.1rem var(--font-mono); overflow-wrap: anywhere; }
 .bprow .bpstate { flex: none; min-width: 11rem; text-align: center; padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm); font-size: 1rem; font-weight: 600; background: var(--surface-2); color: var(--muted); }
 .bprow .bpstate.on { background: var(--ok-bg); color: var(--ok); }
+/* Files tab: a folder's name is the button that opens it; Excluded is red; the path above the list
+   is one button per folder. */
+.bprow .bpstate.off { background: var(--danger-bg); color: var(--danger); }
+.bprow button.bpname { -webkit-box-orient: vertical; flex-direction: column; align-items: flex-start; height: auto;
+  min-height: 2.6rem; padding: var(--space-2) var(--space-3); text-align: start; white-space: normal; }
+.bprow button.bpname b { max-width: 100%; }
+.flcrumbs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); font: 1.1rem var(--font-mono); color: var(--ink-2); }
+.flcrumbs button { font: inherit; }
 .bprow button { flex: none; }
 #bplist:empty, #hdlist:empty { display: none; }
 .bprow .hdkind { flex: none; min-width: 3.5rem; text-align: center; padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm); font: 600 1rem var(--font-mono); background: var(--surface-2); color: var(--ink-2); }
@@ -1348,12 +1356,17 @@ html.kbd .sheet button.primary:focus { background: var(--accent); border-color: 
     <div class="settings-top">
       <h2 data-i18n="filesTab">Files</h2>
       <div>
-        <button class="small" id="flroots" type="button" hidden data-i18n="flRoots">Scan folders</button>
-        <button class="small" id="flup" type="button" hidden data-i18n="flUp">Up</button>
+        <button class="small primary" id="flroots" type="button" hidden>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>
+          <span data-i18n="flRoots">Main folders</span></button>
+        <button class="small primary" id="flup" type="button" hidden>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="M6 11l6-6 6 6"/></svg>
+          <span data-i18n="flUp">Up</span></button>
       </div>
     </div>
     <p class="bphint" data-i18n="flHint">Exclude keeps a folder or file out of the scan, Include brings one back, even inside an excluded folder. The scan only looks in the scan folders and one folder below them.</p>
-    <p class="dstats"><code id="flpath"></code></p>
+    <div class="flcrumbs" id="flpath" dir="ltr"></div>
+    <p class="dstats" id="flcount" hidden></p>
     <p class="msg err" id="flmsg" role="alert"></p>
     <div class="group" id="fllist"></div>
     <p class="dstats" id="flempty" hidden data-i18n="flEmpty">This folder is empty.</p>
@@ -1734,10 +1747,10 @@ var MSG = {
     hdNone: 'No hidden games. Hide one from its game sheet.',
     hdAllTitle: 'Unhide all games?', hdAllText: '{n} hidden entries go back into the scan, including folders excluded by hand in config.toml. Their games return to the home screen.',
     hdLoadFailed: 'Could not load hidden games: {error}', hdUnhideFailed: 'Could not unhide: {error}',
-    filesTab: 'Files', flRoots: 'Scan folders', flUp: 'Up', flOpen: 'Open',
+    filesTab: 'Files', flRoots: 'Main folders', flUp: 'Up', flOpen: 'Open',
     flExclude: 'Exclude', flInclude: 'Include', flExcluded: 'Excluded', flIncluded: 'Included',
     flHint: 'Exclude keeps a folder or file out of the scan, Include brings one back, even inside an excluded folder. The scan only looks in the scan folders and one folder below them.',
-    flEmpty: 'This folder is empty.', flTruncated: 'Only the first {n} entries are shown.',
+    flEmpty: 'This folder is empty.', flTruncated: 'Only the first {n} entries are shown.', flCount: '{n} of {total} excluded here',
     flLoadFailed: 'Could not open the folder: {error}', flSetFailed: 'Could not change it: {error}',
     gAppearance: 'Appearance', uiTheme: 'Theme', themeDark: 'Dark', themeLight: 'Light', uiScheme: 'Color scheme',
     gLibrary: 'Library & scan', gEmu: 'Emulators',
@@ -1927,10 +1940,10 @@ var MSG = {
     hdNone: 'Скрытых игр нет. Скрыть игру можно в её карточке.',
     hdAllTitle: 'Вернуть все игры?', hdAllText: 'Скрытые записи ({n}) снова попадут в сканирование, включая папки, исключённые вручную в config.toml. Их игры вернутся на главный экран.',
     hdLoadFailed: 'Не удалось загрузить скрытые игры: {error}', hdUnhideFailed: 'Не удалось вернуть: {error}',
-    filesTab: 'Файлы', flRoots: 'Папки сканирования', flUp: 'Вверх', flOpen: 'Открыть',
+    filesTab: 'Файлы', flRoots: 'Основные папки', flUp: 'Вверх', flOpen: 'Открыть',
     flExclude: 'Исключить', flInclude: 'Включить', flExcluded: 'Исключено', flIncluded: 'Включено',
     flHint: '«Исключить» убирает папку или файл из сканирования, «Включить» возвращает их, даже внутри исключённой папки. Сканируются только папки сканирования и папки на один уровень ниже.',
-    flEmpty: 'Папка пуста.', flTruncated: 'Показаны только первые {n} элементов.',
+    flEmpty: 'Папка пуста.', flTruncated: 'Показаны только первые {n} элементов.', flCount: 'Здесь исключено: {n} из {total}',
     flLoadFailed: 'Не удалось открыть папку: {error}', flSetFailed: 'Не удалось изменить: {error}',
     gAppearance: 'Оформление', uiTheme: 'Тема', themeDark: 'Тёмная', themeLight: 'Светлая', uiScheme: 'Цветовая схема',
     gLibrary: 'Библиотека и сканирование', gEmu: 'Эмуляторы',
@@ -2155,10 +2168,10 @@ var MSG = {
     hdNone: '没有已隐藏的游戏。可在游戏详情中隐藏游戏。',
     hdAllTitle: '取消隐藏所有游戏？', hdAllText: '{n} 个已隐藏的条目将重新参与扫描，包括在 config.toml 中手动排除的文件夹。这些游戏会回到主屏幕。',
     hdLoadFailed: '无法加载已隐藏的游戏：{error}', hdUnhideFailed: '无法取消隐藏：{error}',
-    filesTab: '文件', flRoots: '扫描文件夹', flUp: '上一级', flOpen: '打开',
+    filesTab: '文件', flRoots: '主文件夹', flUp: '上一级', flOpen: '打开',
     flExclude: '排除', flInclude: '包含', flExcluded: '已排除', flIncluded: '已包含',
     flHint: '排除会让文件夹或文件不再被扫描，包含会将其恢复，即使位于已排除的文件夹中。扫描只查看扫描文件夹及其下一层文件夹。',
-    flEmpty: '此文件夹为空。', flTruncated: '仅显示前 {n} 项。',
+    flEmpty: '此文件夹为空。', flTruncated: '仅显示前 {n} 项。', flCount: '此处已排除 {n}/{total} 项',
     flLoadFailed: '无法打开文件夹：{error}', flSetFailed: '无法更改：{error}',
     gAppearance: '外观', uiTheme: '主题', themeDark: '深色', themeLight: '浅色', uiScheme: '配色方案',
     gLibrary: '游戏库与扫描', gEmu: '模拟器',
@@ -2383,10 +2396,10 @@ var MSG = {
     hdNone: 'Keine ausgeblendeten Spiele. Blenden Sie ein Spiel in seiner Detailansicht aus.',
     hdAllTitle: 'Alle Spiele einblenden?', hdAllText: '{n} ausgeblendete Einträge kommen wieder in den Scan, auch von Hand in config.toml ausgeschlossene Ordner. Ihre Spiele erscheinen wieder auf dem Startbildschirm.',
     hdLoadFailed: 'Ausgeblendete Spiele konnten nicht geladen werden: {error}', hdUnhideFailed: 'Einblenden fehlgeschlagen: {error}',
-    filesTab: 'Dateien', flRoots: 'Scan-Ordner', flUp: 'Nach oben', flOpen: 'Öffnen',
+    filesTab: 'Dateien', flRoots: 'Hauptordner', flUp: 'Nach oben', flOpen: 'Öffnen',
     flExclude: 'Ausschließen', flInclude: 'Einschließen', flExcluded: 'Ausgeschlossen', flIncluded: 'Eingeschlossen',
     flHint: 'Ausschließen nimmt einen Ordner oder eine Datei aus dem Scan, Einschließen holt sie zurück, auch in einem ausgeschlossenen Ordner. Der Scan sieht nur in die Scan-Ordner und eine Ordnerebene darunter.',
-    flEmpty: 'Dieser Ordner ist leer.', flTruncated: 'Nur die ersten {n} Einträge werden angezeigt.',
+    flEmpty: 'Dieser Ordner ist leer.', flTruncated: 'Nur die ersten {n} Einträge werden angezeigt.', flCount: '{n} von {total} hier ausgeschlossen',
     flLoadFailed: 'Ordner konnte nicht geöffnet werden: {error}', flSetFailed: 'Änderung fehlgeschlagen: {error}',
     gAppearance: 'Darstellung', uiTheme: 'Design', themeDark: 'Dunkel', themeLight: 'Hell', uiScheme: 'Farbschema',
     gLibrary: 'Bibliothek & Scan', gEmu: 'Emulatoren',
@@ -2611,10 +2624,10 @@ var MSG = {
     hdNone: 'No hay juegos ocultos. Oculta uno desde su ficha.',
     hdAllTitle: '¿Mostrar todos los juegos?', hdAllText: '{n} entradas ocultas vuelven al escaneo, incluidas las carpetas excluidas a mano en config.toml. Sus juegos vuelven a la pantalla de inicio.',
     hdLoadFailed: 'No se pudieron cargar los juegos ocultos: {error}', hdUnhideFailed: 'No se pudo mostrar: {error}',
-    filesTab: 'Archivos', flRoots: 'Carpetas de escaneo', flUp: 'Subir', flOpen: 'Abrir',
+    filesTab: 'Archivos', flRoots: 'Carpetas principales', flUp: 'Subir', flOpen: 'Abrir',
     flExclude: 'Excluir', flInclude: 'Incluir', flExcluded: 'Excluido', flIncluded: 'Incluido',
     flHint: 'Excluir deja una carpeta o un archivo fuera del escaneo, Incluir lo devuelve, incluso dentro de una carpeta excluida. El escaneo solo mira las carpetas de escaneo y un nivel de carpetas por debajo.',
-    flEmpty: 'Esta carpeta está vacía.', flTruncated: 'Solo se muestran las primeras {n} entradas.',
+    flEmpty: 'Esta carpeta está vacía.', flTruncated: 'Solo se muestran las primeras {n} entradas.', flCount: '{n} de {total} excluidos aquí',
     flLoadFailed: 'No se pudo abrir la carpeta: {error}', flSetFailed: 'No se pudo cambiar: {error}',
     gAppearance: 'Apariencia', uiTheme: 'Tema', themeDark: 'Oscuro', themeLight: 'Claro', uiScheme: 'Esquema de color',
     gLibrary: 'Biblioteca y escaneo', gEmu: 'Emuladores',
@@ -2839,10 +2852,10 @@ var MSG = {
     hdNone: 'Aucun jeu masqué. Masquez-en un depuis sa fiche.',
     hdAllTitle: 'Réafficher tous les jeux ?', hdAllText: '{n} entrées masquées reviennent dans l\'analyse, y compris les dossiers exclus à la main dans config.toml. Leurs jeux reviennent sur l\'écran d\'accueil.',
     hdLoadFailed: 'Impossible de charger les jeux masqués : {error}', hdUnhideFailed: 'Impossible de réafficher : {error}',
-    filesTab: 'Fichiers', flRoots: "Dossiers d'analyse", flUp: 'Remonter', flOpen: 'Ouvrir',
+    filesTab: 'Fichiers', flRoots: 'Dossiers principaux', flUp: 'Remonter', flOpen: 'Ouvrir',
     flExclude: 'Exclure', flInclude: 'Inclure', flExcluded: 'Exclu', flIncluded: 'Inclus',
     flHint: "Exclure retire un dossier ou un fichier de l'analyse, Inclure le rétablit, même dans un dossier exclu. L'analyse ne regarde que les dossiers d'analyse et un niveau de dossiers en dessous.",
-    flEmpty: 'Ce dossier est vide.', flTruncated: 'Seules les {n} premières entrées sont affichées.',
+    flEmpty: 'Ce dossier est vide.', flTruncated: 'Seules les {n} premières entrées sont affichées.', flCount: '{n} sur {total} exclus ici',
     flLoadFailed: "Impossible d'ouvrir le dossier : {error}", flSetFailed: 'Impossible de modifier : {error}',
     gAppearance: 'Apparence', uiTheme: 'Thème', themeDark: 'Sombre', themeLight: 'Clair', uiScheme: 'Palette de couleurs',
     gLibrary: 'Bibliothèque et analyse', gEmu: 'Émulateurs',
@@ -3067,10 +3080,10 @@ var MSG = {
     hdNone: '非表示のゲームはありません。ゲームの詳細画面から非表示にできます。',
     hdAllTitle: 'すべてのゲームを再表示しますか？', hdAllText: '非表示の {n} 件がスキャン対象に戻ります。config.toml で手動で除外したフォルダーも含みます。それらのゲームはホーム画面に戻ります。',
     hdLoadFailed: '非表示のゲームを読み込めませんでした: {error}', hdUnhideFailed: '再表示できませんでした: {error}',
-    filesTab: 'ファイル', flRoots: 'スキャンフォルダー', flUp: '上へ', flOpen: '開く',
+    filesTab: 'ファイル', flRoots: 'メインフォルダー', flUp: '上へ', flOpen: '開く',
     flExclude: '除外', flInclude: '含める', flExcluded: '除外中', flIncluded: '含めています',
     flHint: '除外するとフォルダーやファイルはスキャンされなくなり、含めると除外したフォルダーの中でも元に戻ります。スキャンはスキャンフォルダーとその1階層下のフォルダーだけを見ます。',
-    flEmpty: 'このフォルダーは空です。', flTruncated: '最初の {n} 件だけを表示しています。',
+    flEmpty: 'このフォルダーは空です。', flTruncated: '最初の {n} 件だけを表示しています。', flCount: 'ここで除外中: {n} / {total}',
     flLoadFailed: 'フォルダーを開けませんでした: {error}', flSetFailed: '変更できませんでした: {error}',
     gAppearance: '外観', uiTheme: 'テーマ', themeDark: 'ダーク', themeLight: 'ライト', uiScheme: 'カラースキーム',
     gLibrary: 'ライブラリとスキャン', gEmu: 'エミュレーター',
@@ -3295,10 +3308,10 @@ var MSG = {
     hdNone: 'Nenhum jogo oculto. Oculte um pela ficha do jogo.',
     hdAllTitle: 'Reexibir todos os jogos?', hdAllText: '{n} entradas ocultas voltam à varredura, incluindo pastas excluídas à mão no config.toml. Os jogos delas voltam à tela inicial.',
     hdLoadFailed: 'Não foi possível carregar os jogos ocultos: {error}', hdUnhideFailed: 'Não foi possível reexibir: {error}',
-    filesTab: 'Arquivos', flRoots: 'Pastas de varredura', flUp: 'Subir', flOpen: 'Abrir',
+    filesTab: 'Arquivos', flRoots: 'Pastas principais', flUp: 'Subir', flOpen: 'Abrir',
     flExclude: 'Excluir', flInclude: 'Incluir', flExcluded: 'Excluído', flIncluded: 'Incluído',
     flHint: 'Excluir deixa uma pasta ou um arquivo fora da varredura, Incluir traz de volta, mesmo dentro de uma pasta excluída. A varredura só olha as pastas de varredura e um nível de pastas abaixo delas.',
-    flEmpty: 'Esta pasta está vazia.', flTruncated: 'Só as primeiras {n} entradas são mostradas.',
+    flEmpty: 'Esta pasta está vazia.', flTruncated: 'Só as primeiras {n} entradas são mostradas.', flCount: '{n} de {total} excluídos aqui',
     flLoadFailed: 'Não foi possível abrir a pasta: {error}', flSetFailed: 'Não foi possível alterar: {error}',
     gAppearance: 'Aparência', uiTheme: 'Tema', themeDark: 'Escuro', themeLight: 'Claro', uiScheme: 'Esquema de cores',
     gLibrary: 'Biblioteca e escaneamento', gEmu: 'Emuladores',
@@ -3523,10 +3536,10 @@ var MSG = {
     hdNone: 'Nessun gioco nascosto. Nascondine uno dalla sua scheda.',
     hdAllTitle: 'Mostrare di nuovo tutti i giochi?', hdAllText: '{n} voci nascoste tornano nella scansione, comprese le cartelle escluse a mano in config.toml. I loro giochi tornano nella schermata Home.',
     hdLoadFailed: 'Impossibile caricare i giochi nascosti: {error}', hdUnhideFailed: 'Impossibile mostrare di nuovo: {error}',
-    filesTab: 'File', flRoots: 'Cartelle di scansione', flUp: 'Su', flOpen: 'Apri',
+    filesTab: 'File', flRoots: 'Cartelle principali', flUp: 'Su', flOpen: 'Apri',
     flExclude: 'Escludi', flInclude: 'Includi', flExcluded: 'Escluso', flIncluded: 'Incluso',
     flHint: 'Escludi toglie una cartella o un file dalla scansione, Includi lo riporta, anche dentro una cartella esclusa. La scansione guarda solo le cartelle di scansione e un livello di cartelle sotto.',
-    flEmpty: 'Questa cartella è vuota.', flTruncated: 'Sono mostrate solo le prime {n} voci.',
+    flEmpty: 'Questa cartella è vuota.', flTruncated: 'Sono mostrate solo le prime {n} voci.', flCount: '{n} di {total} esclusi qui',
     flLoadFailed: 'Impossibile aprire la cartella: {error}', flSetFailed: 'Impossibile modificare: {error}',
     gAppearance: 'Aspetto', uiTheme: 'Tema', themeDark: 'Scuro', themeLight: 'Chiaro', uiScheme: 'Schema colori',
     gLibrary: 'Libreria e scansione', gEmu: 'Emulatori',
@@ -3751,10 +3764,10 @@ var MSG = {
     hdNone: '숨긴 게임이 없습니다. 게임 상세 화면에서 숨길 수 있습니다.',
     hdAllTitle: '모든 게임의 숨김을 해제할까요?', hdAllText: '숨긴 항목 {n}개가 다시 스캔 대상이 됩니다. config.toml에서 직접 제외한 폴더도 포함됩니다. 해당 게임은 홈 화면으로 돌아옵니다.',
     hdLoadFailed: '숨긴 게임을 불러올 수 없습니다: {error}', hdUnhideFailed: '숨김 해제 실패: {error}',
-    filesTab: '파일', flRoots: '스캔 폴더', flUp: '위로', flOpen: '열기',
+    filesTab: '파일', flRoots: '기본 폴더', flUp: '위로', flOpen: '열기',
     flExclude: '제외', flInclude: '포함', flExcluded: '제외됨', flIncluded: '포함됨',
     flHint: '제외하면 폴더나 파일이 스캔에서 빠지고, 포함하면 제외된 폴더 안에서도 다시 스캔됩니다. 스캔은 스캔 폴더와 그 바로 아래 폴더만 확인합니다.',
-    flEmpty: '이 폴더는 비어 있습니다.', flTruncated: '처음 {n}개 항목만 표시됩니다.',
+    flEmpty: '이 폴더는 비어 있습니다.', flTruncated: '처음 {n}개 항목만 표시됩니다.', flCount: '여기서 {total}개 중 {n}개 제외됨',
     flLoadFailed: '폴더를 열 수 없습니다: {error}', flSetFailed: '변경할 수 없습니다: {error}',
     gAppearance: '모양', uiTheme: '테마', themeDark: '다크', themeLight: '라이트', uiScheme: '색 구성',
     gLibrary: '라이브러리 및 스캔', gEmu: '에뮬레이터',
@@ -3979,10 +3992,10 @@ var MSG = {
     hdNone: 'لا توجد ألعاب مخفية. أخفِ لعبة من صفحة تفاصيلها.',
     hdAllTitle: 'إظهار كل الألعاب؟', hdAllText: 'تعود {n} من العناصر المخفية إلى الفحص، بما فيها المجلدات المستبعدة يدويًا في config.toml. وتعود ألعابها إلى الشاشة الرئيسية.',
     hdLoadFailed: 'تعذّر تحميل الألعاب المخفية: {error}', hdUnhideFailed: 'تعذّر إظهار اللعبة: {error}',
-    filesTab: 'الملفات', flRoots: 'مجلدات المسح', flUp: 'لأعلى', flOpen: 'فتح',
+    filesTab: 'الملفات', flRoots: 'المجلدات الرئيسية', flUp: 'لأعلى', flOpen: 'فتح',
     flExclude: 'استبعاد', flInclude: 'تضمين', flExcluded: 'مستبعد', flIncluded: 'مضمَّن',
     flHint: 'الاستبعاد يُخرج مجلدًا أو ملفًا من المسح، والتضمين يعيده حتى داخل مجلد مستبعد. يمر المسح على مجلدات المسح ومستوى واحد من المجلدات تحتها فقط.',
-    flEmpty: 'هذا المجلد فارغ.', flTruncated: 'تُعرض أول {n} عناصر فقط.',
+    flEmpty: 'هذا المجلد فارغ.', flTruncated: 'تُعرض أول {n} عناصر فقط.', flCount: 'المستبعد هنا: {n} من {total}',
     flLoadFailed: 'تعذّر فتح المجلد: {error}', flSetFailed: 'تعذّر التغيير: {error}',
     gAppearance: 'المظهر', uiTheme: 'السمة', themeDark: 'داكن', themeLight: 'فاتح', uiScheme: 'نظام الألوان',
     gLibrary: 'المكتبة والمسح', gEmu: 'المحاكيات',
@@ -4675,20 +4688,19 @@ function renderFiles(d) {
   var a = document.activeElement, fk = a && $('files').contains(a) ? a.getAttribute('data-fl') : null;
   box.textContent = '';
   list.forEach(function (f) {
-    var row = el('div', 'bprow'), name = el('div', 'bpname');
-    var mark = el('span', 'bpstate' + (f.included ? ' on' : ''), t(f.included ? 'flIncluded' : 'flExcluded'));
+    // A folder's name opens it; a file's is plain text.
+    var row = el('div', 'bprow'), name = el(f.dir ? 'button' : 'div', 'bpname');
+    var mark = el('span', 'bpstate ' + (f.included ? 'on' : 'off'), t(f.included ? 'flIncluded' : 'flExcluded'));
     name.appendChild(el('b', null, f.dir ? f.name + '/' : f.name));
     name.appendChild(el('span', null, f.dir ? '' : fmtSize(f.size)));
+    if (f.dir) {
+      name.type = 'button';
+      name.setAttribute('data-fl', 'open:' + f.path);
+      name.setAttribute('aria-label', t('flOpen') + ' ' + f.path);
+      name.onclick = function () { loadFiles(f.path); };
+    }
     mark.hidden = !f.excluded && !f.included;
     row.appendChild(name); row.appendChild(mark);
-    if (f.dir) {
-      var open = el('button', 'small', t('flOpen'));
-      open.type = 'button';
-      open.setAttribute('data-fl', 'open:' + f.path);
-      open.setAttribute('aria-label', t('flOpen') + ' ' + f.path);
-      open.onclick = function () { loadFiles(f.path); };
-      row.appendChild(open);
-    }
     var act = el('button', 'small', t(f.excluded ? 'flInclude' : 'flExclude'));
     act.type = 'button';
     act.setAttribute('data-fl', 'set:' + f.path);
@@ -4697,7 +4709,10 @@ function renderFiles(d) {
     row.appendChild(act);
     box.appendChild(row);
   });
-  setText($('flpath'), d && d.path ? d.path : t('flRoots'));
+  renderCrumbs(d && d.path);
+  var nx = list.filter(function (f) { return f.excluded; }).length;
+  $('flcount').hidden = !nx;
+  setText($('flcount'), nx ? t('flCount', { n: nx, total: list.length }) : '');
   $('flroots').hidden = !(d && d.path);
   $('flup').hidden = !(d && d.parent);
   $('flempty').hidden = !d || !!list.length;
@@ -4707,6 +4722,24 @@ function renderFiles(d) {
     var btns = driveButtons('files'), same = btns.filter(function (b) { return b.getAttribute('data-fl') === fk; })[0];
     if (same) same.focus(); else if (fk != null && btns[0]) btns[0].focus();
   }
+}
+// The open folder's path: one button per folder above it, then the open folder as text.
+function renderCrumbs(path) {
+  var box = $('flpath');
+  box.textContent = '';
+  if (!path) { box.appendChild(el('span', null, t('flRoots'))); return; }
+  var parts = path.split('/').filter(Boolean), at = '';
+  [''].concat(parts).forEach(function (part, i) {
+    at = i ? (at === '/' ? '' : at) + '/' + part : '/';
+    // The slash is in each button's text, so Left/Right step from button to button.
+    if (i === parts.length) { box.appendChild(el('span', null, part || '/')); return; }
+    var b = el('button', 'small', i ? part + '/' : '/'), to = at;
+    b.type = 'button';
+    b.setAttribute('data-fl', 'crumb:' + to);
+    b.setAttribute('aria-label', t('flOpen') + ' ' + to);
+    b.onclick = function () { loadFiles(to); };
+    box.appendChild(b);
+  });
 }
 async function loadFiles(dir) {
   var req = ++filesReq;

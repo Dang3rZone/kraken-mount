@@ -957,7 +957,7 @@ answers, and two copies would scan at once. The install fails and its marker mea
 - `POST /api/files`, body: an absolute folder path, empty = the scan roots that exist -> `{path, parent, entries: [{name, path, dir, size, link, excluded, included}], truncated}`
   (the roots: `path` and `parent` null), a port of ps5-dump-forge's `listing::list_dir`: folders first, then by name, at most 10,000 entries, non-UTF-8 and
   unreadable entries left out, a link listed by its own path (the one `exclude` sees), `excluded` = `scan::excluded`, `included` = the path's own `include` entry overrides an `exclude` entry above it (scanned now, skipped without it). 400 for a path that is not absolute
-  UTF-8, 404 when it does not exist, 500 for another read error. The Files tab: Open walks into a folder, Up to `parent`, Scan folders back to the roots, Circle/Backspace one folder back (to the roots from a scan root or a folder outside them, to the Library from the roots);
+  UTF-8, 404 when it does not exist, 500 for another read error. The Files tab: a folder's name opens it, the path above the list opens any folder on it, Up goes to `parent`, Main folders back to the roots, Circle/Backspace one folder back (to the roots from a scan root or a folder outside them, to the Library from the roots);
   Exclude and Include call `/api/v1/manual/remove` and `/api/v1/manual/add` with the entry's path.
 - `POST /api/backport/delete/<TID>` -> deletes the title's `backport` as the last scan recorded it (never a path
   from the request), 204. Guards of `lock_title` (404, 409 while a pass holds `State::work`, a game runs or the
