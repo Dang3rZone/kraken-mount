@@ -430,10 +430,24 @@ fn set_member(list: &mut Vec<String>, item: &str, on: bool) -> bool {
 /// Excludes `entry` (`on`) or includes it, by quer3q's rule (#135): include takes it off `exclude`,
 /// then puts it in `include` while an `exclude` entry above it still covers it; exclude takes it
 /// off `include`, then puts it in `exclude` while it is still scanned. True when a list changed.
+/// Include also drops the `include` entries below `entry` that no longer override an `exclude`
+/// entry (none in between), so including a whole folder starts it over: excluding it again later
+/// excludes everything in it. Exclude leaves the entries below alone (the most specific one wins).
 fn set_excluded(s: &mut Settings, entry: &str, on: bool) -> bool {
     let mut changed = set_member(if on { &mut s.include } else { &mut s.exclude }, entry, false);
     if crate::scan::excluded(Path::new(entry), &s.exclude, &s.include) != on {
         changed |= set_member(if on { &mut s.exclude } else { &mut s.include }, entry, true);
+    }
+    if !on {
+        let below: Vec<String> = s.include.iter()
+            .filter(|i| Path::new(i.as_str()).starts_with(entry) && i.as_str() != entry).cloned().collect();
+        for i in below {
+            let rest: Vec<String> = s.include.iter().filter(|x| **x != i).cloned().collect();
+            if !crate::scan::excluded(Path::new(&i), &s.exclude, &rest) {
+                s.include = rest;
+                changed = true;
+            }
+        }
     }
     changed
 }
@@ -1807,7 +1821,7 @@ const LIST_MAX: usize = 10_000;
 /// POST /api/files, body = a folder (empty = the scan roots that exist): the Files tab's listing,
 /// a port of ps5-dump-forge's listing::list_dir. Folders first, then by name; non-UTF-8 and
 /// unreadable entries left out; each with `excluded` (scan::excluded) so the tab shows what the scan
-/// skips, and `included` when the entry is itself an `include` entry the scan sees. The tab
+/// skips, and `included` when the entry's own `include` entry is what lets the scan see it. The tab
 /// includes and excludes through /api/v1/manual/{add,remove}.
 /// ponytail: a link keeps its own path (the one the scan and `exclude` see), not its target's; a
 /// truncated listing is the first 10,000 the folder yields, sorted, not the first 10,000 by name.
@@ -1819,8 +1833,12 @@ fn files(state: &State, body: &[u8]) -> Reply {
         (s.exclude.clone(), s.include.clone(), roots)
     };
     let excluded = |p: &Path| crate::scan::excluded(p, &exclude, &include);
-    // `included`: the entry is an `include` entry itself and scanned (so not a tie with `exclude`).
-    let included = |p: &Path| !excluded(p) && include.iter().any(|i| Path::new(i) == p);
+    // `included`: the entry is an `include` entry that overrides an `exclude` entry above it (scanned
+    // now, skipped without that entry). An entry that changes nothing is not marked.
+    let included = |p: &Path| include.iter().any(|i| Path::new(i) == p) && !excluded(p) && {
+        let rest: Vec<String> = include.iter().filter(|i| Path::new(i.as_str()) != p).cloned().collect();
+        crate::scan::excluded(p, &exclude, &rest)
+    };
     if path.is_empty() {
         let entries: Vec<_> = roots.iter().filter(|r| Path::new(r).is_dir())
             .map(|r| serde_json::json!({"name": r, "path": r, "dir": true, "size": null, "link": false,
