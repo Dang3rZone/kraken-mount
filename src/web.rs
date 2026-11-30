@@ -427,6 +427,17 @@ fn set_member(list: &mut Vec<String>, item: &str, on: bool) -> bool {
     on != had
 }
 
+/// Excludes `entry` (`on`) or includes it, by quer3q's rule (#135): include takes it off `exclude`,
+/// then puts it in `include` while an `exclude` entry above it still covers it; exclude takes it
+/// off `include`, then puts it in `exclude` while it is still scanned. True when a list changed.
+fn set_excluded(s: &mut Settings, entry: &str, on: bool) -> bool {
+    let mut changed = set_member(if on { &mut s.include } else { &mut s.exclude }, entry, false);
+    if crate::scan::excluded(Path::new(entry), &s.exclude, &s.include) != on {
+        changed |= set_member(if on { &mut s.exclude } else { &mut s.include }, entry, true);
+    }
+    changed
+}
+
 /// An `exclude` entry as config.rs stores it: absolute, no trailing `/` (except "/" itself).
 fn exclude_entry(path: &str) -> Option<String> {
     // A control character (newline, tab) does not survive config.toml's string syntax.
@@ -1603,13 +1614,15 @@ fn delete(state: &State, tid: &str, body: &[u8]) -> Reply {
 }
 
 /// /api/v1/manual/remove (`exclude` true) or add: Kraken Mount sees every folder in its scan roots,
-/// so removing a manual source means excluding it, adding one takes it off `exclude`. Idempotent.
+/// so removing a manual source means excluding it, adding one includes it again (set_excluded: also
+/// under an excluded folder). Idempotent.
 fn manual(state: &State, b: &Obj, exclude: bool) -> Result<serde_json::Value, Fail> {
     let path = str_field(b, "path")?;
     let Some(entry) = exclude_entry(path) else {
         return Err(fail(400, libc::EINVAL, "path: expected an absolute path"));
     };
-    let changed = change_settings(state, &format!("exclude {entry}"), |s| set_member(&mut s.exclude, &entry, exclude))
+    let what = format!("{} {entry}", if exclude { "exclude" } else { "include" });
+    let changed = change_settings(state, &what, |s| set_excluded(s, &entry, exclude))
         .map_err(save_fail)?;
     if changed {
         log!("{entry}: {} the excluded paths from the web API", if exclude { "added to" } else { "removed from" });
