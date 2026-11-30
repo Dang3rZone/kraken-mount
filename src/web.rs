@@ -709,6 +709,9 @@ fn post_settings(state: &Arc<State>, body: &[u8]) -> Reply {
     if v.get("exclude").is_none() {
         s.exclude.clone_from(&file.exclude);
     }
+    if v.get("include").is_none() {
+        s.include.clone_from(&file.include);
+    }
     if v.get("playgo_off").is_none() {
         s.playgo_off.clone_from(&file.playgo_off);
     }
