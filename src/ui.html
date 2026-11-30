@@ -4110,6 +4110,42 @@ function inFilter(g) {
   if (filter === 'duplicate') return g.status === 'duplicate';
   return filter === 'all' || gameKind(g) === filter;
 }
+// Where the user is lives in the address, so a reload comes back to it:
+// #library?kind=lz4&drive=/mnt/usb0&q=god&game=PPSA02530. replaceState: a filter adds no back-button entry.
+// Read once: the filters before the first render, the tab and the open game after the first state
+// (restoreNav); saveNav waits until then so the start-up renders don't overwrite the address.
+var navStart = readNav(), navReady = false;
+function readNav() {
+  var h = location.hash.replace(/^#/, ''), i = h.indexOf('?'), out = { view: i < 0 ? h : h.slice(0, i) };
+  (i < 0 ? '' : h.slice(i + 1)).split('&').forEach(function (kv) {
+    var j = kv.indexOf('=');
+    if (j > 0) try { out[kv.slice(0, j)] = decodeURIComponent(kv.slice(j + 1)); } catch (e) {}
+  });
+  return out;
+}
+if (KINDS.some(function (k) { return k.id === navStart.kind; })) filter = navStart.kind;
+if (navStart.drive) driveFilter = navStart.drive;
+if (navStart.q) query = navStart.q.trim();
+function saveNav() {
+  if (!navReady) return;
+  var tab = document.querySelector('.nav .seg-opt[aria-selected="true"]'), p = [];
+  var view = tab ? tab.getAttribute('data-view') : 'library';
+  if (filter !== 'all') p.push('kind=' + encodeURIComponent(filter));
+  if (driveFilter) p.push('drive=' + encodeURIComponent(driveFilter));
+  if (query) p.push('q=' + encodeURIComponent(query));
+  if (openTid) p.push('game=' + encodeURIComponent(openTid));
+  var h = view === 'library' && !p.length ? '' : '#' + view + (p.length ? '?' + p.join('&') : '');
+  if (h === location.hash) return;
+  try { history.replaceState(null, '', h || location.pathname + location.search); } catch (e) {}
+}
+// A tab or game that is gone (hidden tab, removed game) is skipped: the library shows.
+function restoreNav() {
+  navReady = true;
+  var tab = /^[a-z]+$/.test(navStart.view) && document.querySelector('.nav .seg-opt[data-view="' + navStart.view + '"]');
+  if (tab && !tab.hidden && navStart.view !== 'library') setView(navStart.view);
+  if (navStart.game && findGame(navStart.game)) openModal(navStart.game);
+  saveNav();
+}
 function kindLabel(kind) { return kind.key ? t(kind.key) : kind.label; }
 var LABEL = { pending: 'stPending', checking: 'stChecking', building: 'stBuilding', ready: 'stReady', error: 'stError', duplicate: 'stDuplicate' };
 function statusLabel(s) { return t(LABEL[s] || LABEL.pending); }
@@ -4203,6 +4239,7 @@ function matchesQuery(g, q) {
 function setQuery(q) {
   query = q.trim();
   renderGrid(state && Array.isArray(state.games) ? state.games : []);
+  saveNav();
 }
 function gameSub(g) { return g.title_id + (g.version ? ' · ' + g.version : ''); }
 function isRunning(g) { return state && Array.isArray(state.running) && state.running.indexOf(g.title_id) >= 0; }
@@ -4303,6 +4340,7 @@ function setFilter(id) {
   renderGrid(games);
   if (cardFocused && $('grid').firstChild && document.activeElement === document.body)
     $('grid').firstChild.focus();
+  saveNav();
 }
 function stepFilter(d) {
   // L2/R2 (triggers and keycaps) step by screen side: the chips run right to left in RTL.
@@ -4550,6 +4588,7 @@ function setDriveFilter(mount) {
   driveFilter = mount;
   renderStorage(state && state.drives);
   renderGrid(state && Array.isArray(state.games) ? state.games : []);
+  saveNav();
 }
 // One unmount at a time; the server answers within ~6 s. The reason comes from the server, in English.
 var ejecting = null, ejectTimer = null;
@@ -4905,6 +4944,7 @@ function closeModal() {
   openTid = null;
   $('modal').hidden = true;
   syncInert();
+  saveNav();
   var back = opener;
   opener = null;
   if (back && document.body.contains(back) && !back.disabled) back.focus();
@@ -5057,6 +5097,7 @@ function openModal(id, fromCard) {
   if (!findGame(id)) return;
   opener = fromCard || document.activeElement;
   openTid = id;
+  saveNav();
   modalActionError = '';
   $('m-pic').textContent = '';
   $('m-pic')._cover = null;
@@ -5295,6 +5336,9 @@ async function poll() {
     renderGrid(games);
     if (modalOpen()) renderModal();
     syncInstall();
+    // First state: the tab and game from the address; later ones keep it in step (a drive filter
+    // drops itself when its drive goes).
+    if (!navReady) restoreNav(); else saveNav();
     if (typeof renderSettingsInfo === 'function') renderSettingsInfo();
     if (!$('fan').hidden) renderFanCfg();
     var lines = Array.isArray(state.log) ? state.log : [];
@@ -5805,6 +5849,7 @@ function setView(v) {
   if (v === 'hiddengames') { live($('hdmsg'), null); loadHidden(); }
   if (v === 'install') loadInstall();
   renderInstallTab();
+  saveNav();
 }
 var tabs = document.querySelectorAll('.nav .seg-opt');
 for (var i = 0; i < tabs.length; i++)
@@ -6057,6 +6102,7 @@ bootSettings().then(function () {
   renderAll();
   setTimeout(function () { document.documentElement.classList.remove('booting'); }, 50);
   $('tab-library').focus();
+  if (query) $('q').value = query;
   poll();
 });
 </script>
