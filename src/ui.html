@@ -1225,6 +1225,10 @@ html.kbd .sheet button.primary:focus { background: var(--accent); border-color: 
       <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c5 0 8.5 4.5 9.5 7a12.6 12.6 0 0 1-2.8 3.9M6.3 6.3C4.3 7.7 3 9.7 2.5 12c1 2.5 4.5 7 9.5 7a9.7 9.7 0 0 0 5.2-1.5"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
       <span class="rail-label" data-i18n="hiddenTab">Hidden</span>
     </button>
+    <button class="seg-opt rail-item" role="tab" id="tab-files" aria-selected="false" aria-controls="files" data-view="files" type="button">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2h8.5A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg>
+      <span class="rail-label" data-i18n="filesTab">Files</span>
+    </button>
     <button class="seg-opt rail-item" role="tab" id="tab-fan" aria-selected="false" aria-controls="fan" data-view="fan" type="button">
       <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M12 10c0-4 1-7 4-7s3 4-1.5 6M14 12c4 0 7 1 7 4s-4 3-6-1.5M12 14c0 4-1 7-4 7s-3-4 1.5-6M10 12c-4 0-7-1-7-4s4-3 6 1.5"/></svg>
       <span class="rail-label" data-i18n="fanTab">Fan</span>
@@ -1336,6 +1340,24 @@ html.kbd .sheet button.primary:focus { background: var(--accent); border-color: 
     <p class="msg err" id="hdmsg" role="alert"></p>
     <div class="group" id="hdlist"></div>
     <p class="dstats" id="hdempty" hidden data-i18n="hdNone">No hidden games. Hide one from its game sheet.</p>
+  </div>
+</section>
+
+<section id="files" role="tabpanel" aria-labelledby="tab-files" hidden>
+  <div class="settings">
+    <div class="settings-top">
+      <h2 data-i18n="filesTab">Files</h2>
+      <div>
+        <button class="small" id="flroots" type="button" hidden data-i18n="flRoots">Scan folders</button>
+        <button class="small" id="flup" type="button" hidden data-i18n="flUp">Up</button>
+      </div>
+    </div>
+    <p class="bphint" data-i18n="flHint">Exclude keeps a folder or file out of the scan, Include brings one back, even inside an excluded folder. The scan only looks in the scan folders and one folder below them.</p>
+    <p class="dstats"><code id="flpath"></code></p>
+    <p class="msg err" id="flmsg" role="alert"></p>
+    <div class="group" id="fllist"></div>
+    <p class="dstats" id="flempty" hidden data-i18n="flEmpty">This folder is empty.</p>
+    <p class="dstats" id="fltrunc" hidden></p>
   </div>
 </section>
 
@@ -1712,6 +1734,11 @@ var MSG = {
     hdNone: 'No hidden games. Hide one from its game sheet.',
     hdAllTitle: 'Unhide all games?', hdAllText: '{n} hidden entries go back into the scan, including folders excluded by hand in config.toml. Their games return to the home screen.',
     hdLoadFailed: 'Could not load hidden games: {error}', hdUnhideFailed: 'Could not unhide: {error}',
+    filesTab: 'Files', flRoots: 'Scan folders', flUp: 'Up', flOpen: 'Open',
+    flExclude: 'Exclude', flInclude: 'Include', flExcluded: 'Excluded',
+    flHint: 'Exclude keeps a folder or file out of the scan, Include brings one back, even inside an excluded folder. The scan only looks in the scan folders and one folder below them.',
+    flEmpty: 'This folder is empty.', flTruncated: 'Only the first {n} entries are shown.',
+    flLoadFailed: 'Could not open the folder: {error}', flSetFailed: 'Could not change it: {error}',
     gAppearance: 'Appearance', uiTheme: 'Theme', themeDark: 'Dark', themeLight: 'Light', uiScheme: 'Color scheme',
     gLibrary: 'Library & scan', gEmu: 'Emulators',
     gNotify: 'Notifications & log', gMaint: 'Maintenance', expandMenu: 'Expand menu', collapseMenu: 'Collapse menu',
@@ -1900,6 +1927,11 @@ var MSG = {
     hdNone: 'Скрытых игр нет. Скрыть игру можно в её карточке.',
     hdAllTitle: 'Вернуть все игры?', hdAllText: 'Скрытые записи ({n}) снова попадут в сканирование, включая папки, исключённые вручную в config.toml. Их игры вернутся на главный экран.',
     hdLoadFailed: 'Не удалось загрузить скрытые игры: {error}', hdUnhideFailed: 'Не удалось вернуть: {error}',
+    filesTab: 'Файлы', flRoots: 'Папки сканирования', flUp: 'Вверх', flOpen: 'Открыть',
+    flExclude: 'Исключить', flInclude: 'Включить', flExcluded: 'Исключено',
+    flHint: '«Исключить» убирает папку или файл из сканирования, «Включить» возвращает их, даже внутри исключённой папки. Сканируются только папки сканирования и папки на один уровень ниже.',
+    flEmpty: 'Папка пуста.', flTruncated: 'Показаны только первые {n} элементов.',
+    flLoadFailed: 'Не удалось открыть папку: {error}', flSetFailed: 'Не удалось изменить: {error}',
     gAppearance: 'Оформление', uiTheme: 'Тема', themeDark: 'Тёмная', themeLight: 'Светлая', uiScheme: 'Цветовая схема',
     gLibrary: 'Библиотека и сканирование', gEmu: 'Эмуляторы',
     gNotify: 'Уведомления и журнал', gMaint: 'Обслуживание', expandMenu: 'Развернуть меню', collapseMenu: 'Свернуть меню',
@@ -2123,6 +2155,11 @@ var MSG = {
     hdNone: '没有已隐藏的游戏。可在游戏详情中隐藏游戏。',
     hdAllTitle: '取消隐藏所有游戏？', hdAllText: '{n} 个已隐藏的条目将重新参与扫描，包括在 config.toml 中手动排除的文件夹。这些游戏会回到主屏幕。',
     hdLoadFailed: '无法加载已隐藏的游戏：{error}', hdUnhideFailed: '无法取消隐藏：{error}',
+    filesTab: '文件', flRoots: '扫描文件夹', flUp: '上一级', flOpen: '打开',
+    flExclude: '排除', flInclude: '包含', flExcluded: '已排除',
+    flHint: '排除会让文件夹或文件不再被扫描，包含会将其恢复，即使位于已排除的文件夹中。扫描只查看扫描文件夹及其下一层文件夹。',
+    flEmpty: '此文件夹为空。', flTruncated: '仅显示前 {n} 项。',
+    flLoadFailed: '无法打开文件夹：{error}', flSetFailed: '无法更改：{error}',
     gAppearance: '外观', uiTheme: '主题', themeDark: '深色', themeLight: '浅色', uiScheme: '配色方案',
     gLibrary: '游戏库与扫描', gEmu: '模拟器',
     gNotify: '通知与日志', gMaint: '维护', expandMenu: '展开菜单', collapseMenu: '收起菜单',
@@ -2346,6 +2383,11 @@ var MSG = {
     hdNone: 'Keine ausgeblendeten Spiele. Blenden Sie ein Spiel in seiner Detailansicht aus.',
     hdAllTitle: 'Alle Spiele einblenden?', hdAllText: '{n} ausgeblendete Einträge kommen wieder in den Scan, auch von Hand in config.toml ausgeschlossene Ordner. Ihre Spiele erscheinen wieder auf dem Startbildschirm.',
     hdLoadFailed: 'Ausgeblendete Spiele konnten nicht geladen werden: {error}', hdUnhideFailed: 'Einblenden fehlgeschlagen: {error}',
+    filesTab: 'Dateien', flRoots: 'Scan-Ordner', flUp: 'Nach oben', flOpen: 'Öffnen',
+    flExclude: 'Ausschließen', flInclude: 'Einschließen', flExcluded: 'Ausgeschlossen',
+    flHint: 'Ausschließen nimmt einen Ordner oder eine Datei aus dem Scan, Einschließen holt sie zurück, auch in einem ausgeschlossenen Ordner. Der Scan sieht nur in die Scan-Ordner und eine Ordnerebene darunter.',
+    flEmpty: 'Dieser Ordner ist leer.', flTruncated: 'Nur die ersten {n} Einträge werden angezeigt.',
+    flLoadFailed: 'Ordner konnte nicht geöffnet werden: {error}', flSetFailed: 'Änderung fehlgeschlagen: {error}',
     gAppearance: 'Darstellung', uiTheme: 'Design', themeDark: 'Dunkel', themeLight: 'Hell', uiScheme: 'Farbschema',
     gLibrary: 'Bibliothek & Scan', gEmu: 'Emulatoren',
     gNotify: 'Benachrichtigungen & Protokoll', gMaint: 'Wartung', expandMenu: 'Menü ausklappen', collapseMenu: 'Menü einklappen',
@@ -2569,6 +2611,11 @@ var MSG = {
     hdNone: 'No hay juegos ocultos. Oculta uno desde su ficha.',
     hdAllTitle: '¿Mostrar todos los juegos?', hdAllText: '{n} entradas ocultas vuelven al escaneo, incluidas las carpetas excluidas a mano en config.toml. Sus juegos vuelven a la pantalla de inicio.',
     hdLoadFailed: 'No se pudieron cargar los juegos ocultos: {error}', hdUnhideFailed: 'No se pudo mostrar: {error}',
+    filesTab: 'Archivos', flRoots: 'Carpetas de escaneo', flUp: 'Subir', flOpen: 'Abrir',
+    flExclude: 'Excluir', flInclude: 'Incluir', flExcluded: 'Excluido',
+    flHint: 'Excluir deja una carpeta o un archivo fuera del escaneo, Incluir lo devuelve, incluso dentro de una carpeta excluida. El escaneo solo mira las carpetas de escaneo y un nivel de carpetas por debajo.',
+    flEmpty: 'Esta carpeta está vacía.', flTruncated: 'Solo se muestran las primeras {n} entradas.',
+    flLoadFailed: 'No se pudo abrir la carpeta: {error}', flSetFailed: 'No se pudo cambiar: {error}',
     gAppearance: 'Apariencia', uiTheme: 'Tema', themeDark: 'Oscuro', themeLight: 'Claro', uiScheme: 'Esquema de color',
     gLibrary: 'Biblioteca y escaneo', gEmu: 'Emuladores',
     gNotify: 'Notificaciones y registro', gMaint: 'Mantenimiento', expandMenu: 'Expandir menú', collapseMenu: 'Contraer menú',
@@ -2792,6 +2839,11 @@ var MSG = {
     hdNone: 'Aucun jeu masqué. Masquez-en un depuis sa fiche.',
     hdAllTitle: 'Réafficher tous les jeux ?', hdAllText: '{n} entrées masquées reviennent dans l\'analyse, y compris les dossiers exclus à la main dans config.toml. Leurs jeux reviennent sur l\'écran d\'accueil.',
     hdLoadFailed: 'Impossible de charger les jeux masqués : {error}', hdUnhideFailed: 'Impossible de réafficher : {error}',
+    filesTab: 'Fichiers', flRoots: "Dossiers d'analyse", flUp: 'Remonter', flOpen: 'Ouvrir',
+    flExclude: 'Exclure', flInclude: 'Inclure', flExcluded: 'Exclu',
+    flHint: "Exclure retire un dossier ou un fichier de l'analyse, Inclure le rétablit, même dans un dossier exclu. L'analyse ne regarde que les dossiers d'analyse et un niveau de dossiers en dessous.",
+    flEmpty: 'Ce dossier est vide.', flTruncated: 'Seules les {n} premières entrées sont affichées.',
+    flLoadFailed: "Impossible d'ouvrir le dossier : {error}", flSetFailed: 'Impossible de modifier : {error}',
     gAppearance: 'Apparence', uiTheme: 'Thème', themeDark: 'Sombre', themeLight: 'Clair', uiScheme: 'Palette de couleurs',
     gLibrary: 'Bibliothèque et analyse', gEmu: 'Émulateurs',
     gNotify: 'Notifications et journal', gMaint: 'Maintenance', expandMenu: 'Déplier le menu', collapseMenu: 'Replier le menu',
@@ -3015,6 +3067,11 @@ var MSG = {
     hdNone: '非表示のゲームはありません。ゲームの詳細画面から非表示にできます。',
     hdAllTitle: 'すべてのゲームを再表示しますか？', hdAllText: '非表示の {n} 件がスキャン対象に戻ります。config.toml で手動で除外したフォルダーも含みます。それらのゲームはホーム画面に戻ります。',
     hdLoadFailed: '非表示のゲームを読み込めませんでした: {error}', hdUnhideFailed: '再表示できませんでした: {error}',
+    filesTab: 'ファイル', flRoots: 'スキャンフォルダー', flUp: '上へ', flOpen: '開く',
+    flExclude: '除外', flInclude: '含める', flExcluded: '除外中',
+    flHint: '除外するとフォルダーやファイルはスキャンされなくなり、含めると除外したフォルダーの中でも元に戻ります。スキャンはスキャンフォルダーとその1階層下のフォルダーだけを見ます。',
+    flEmpty: 'このフォルダーは空です。', flTruncated: '最初の {n} 件だけを表示しています。',
+    flLoadFailed: 'フォルダーを開けませんでした: {error}', flSetFailed: '変更できませんでした: {error}',
     gAppearance: '外観', uiTheme: 'テーマ', themeDark: 'ダーク', themeLight: 'ライト', uiScheme: 'カラースキーム',
     gLibrary: 'ライブラリとスキャン', gEmu: 'エミュレーター',
     gNotify: '通知とログ', gMaint: 'メンテナンス', expandMenu: 'メニューを展開', collapseMenu: 'メニューを折りたたむ',
@@ -3238,6 +3295,11 @@ var MSG = {
     hdNone: 'Nenhum jogo oculto. Oculte um pela ficha do jogo.',
     hdAllTitle: 'Reexibir todos os jogos?', hdAllText: '{n} entradas ocultas voltam à varredura, incluindo pastas excluídas à mão no config.toml. Os jogos delas voltam à tela inicial.',
     hdLoadFailed: 'Não foi possível carregar os jogos ocultos: {error}', hdUnhideFailed: 'Não foi possível reexibir: {error}',
+    filesTab: 'Arquivos', flRoots: 'Pastas de varredura', flUp: 'Subir', flOpen: 'Abrir',
+    flExclude: 'Excluir', flInclude: 'Incluir', flExcluded: 'Excluído',
+    flHint: 'Excluir deixa uma pasta ou um arquivo fora da varredura, Incluir traz de volta, mesmo dentro de uma pasta excluída. A varredura só olha as pastas de varredura e um nível de pastas abaixo delas.',
+    flEmpty: 'Esta pasta está vazia.', flTruncated: 'Só as primeiras {n} entradas são mostradas.',
+    flLoadFailed: 'Não foi possível abrir a pasta: {error}', flSetFailed: 'Não foi possível alterar: {error}',
     gAppearance: 'Aparência', uiTheme: 'Tema', themeDark: 'Escuro', themeLight: 'Claro', uiScheme: 'Esquema de cores',
     gLibrary: 'Biblioteca e escaneamento', gEmu: 'Emuladores',
     gNotify: 'Notificações e log', gMaint: 'Manutenção', expandMenu: 'Expandir menu', collapseMenu: 'Recolher menu',
@@ -3461,6 +3523,11 @@ var MSG = {
     hdNone: 'Nessun gioco nascosto. Nascondine uno dalla sua scheda.',
     hdAllTitle: 'Mostrare di nuovo tutti i giochi?', hdAllText: '{n} voci nascoste tornano nella scansione, comprese le cartelle escluse a mano in config.toml. I loro giochi tornano nella schermata Home.',
     hdLoadFailed: 'Impossibile caricare i giochi nascosti: {error}', hdUnhideFailed: 'Impossibile mostrare di nuovo: {error}',
+    filesTab: 'File', flRoots: 'Cartelle di scansione', flUp: 'Su', flOpen: 'Apri',
+    flExclude: 'Escludi', flInclude: 'Includi', flExcluded: 'Escluso',
+    flHint: 'Escludi toglie una cartella o un file dalla scansione, Includi lo riporta, anche dentro una cartella esclusa. La scansione guarda solo le cartelle di scansione e un livello di cartelle sotto.',
+    flEmpty: 'Questa cartella è vuota.', flTruncated: 'Sono mostrate solo le prime {n} voci.',
+    flLoadFailed: 'Impossibile aprire la cartella: {error}', flSetFailed: 'Impossibile modificare: {error}',
     gAppearance: 'Aspetto', uiTheme: 'Tema', themeDark: 'Scuro', themeLight: 'Chiaro', uiScheme: 'Schema colori',
     gLibrary: 'Libreria e scansione', gEmu: 'Emulatori',
     gNotify: 'Notifiche e registro', gMaint: 'Manutenzione', expandMenu: 'Espandi menu', collapseMenu: 'Comprimi menu',
@@ -3684,6 +3751,11 @@ var MSG = {
     hdNone: '숨긴 게임이 없습니다. 게임 상세 화면에서 숨길 수 있습니다.',
     hdAllTitle: '모든 게임의 숨김을 해제할까요?', hdAllText: '숨긴 항목 {n}개가 다시 스캔 대상이 됩니다. config.toml에서 직접 제외한 폴더도 포함됩니다. 해당 게임은 홈 화면으로 돌아옵니다.',
     hdLoadFailed: '숨긴 게임을 불러올 수 없습니다: {error}', hdUnhideFailed: '숨김 해제 실패: {error}',
+    filesTab: '파일', flRoots: '스캔 폴더', flUp: '위로', flOpen: '열기',
+    flExclude: '제외', flInclude: '포함', flExcluded: '제외됨',
+    flHint: '제외하면 폴더나 파일이 스캔에서 빠지고, 포함하면 제외된 폴더 안에서도 다시 스캔됩니다. 스캔은 스캔 폴더와 그 바로 아래 폴더만 확인합니다.',
+    flEmpty: '이 폴더는 비어 있습니다.', flTruncated: '처음 {n}개 항목만 표시됩니다.',
+    flLoadFailed: '폴더를 열 수 없습니다: {error}', flSetFailed: '변경할 수 없습니다: {error}',
     gAppearance: '모양', uiTheme: '테마', themeDark: '다크', themeLight: '라이트', uiScheme: '색 구성',
     gLibrary: '라이브러리 및 스캔', gEmu: '에뮬레이터',
     gNotify: '알림 및 로그', gMaint: '유지 관리', expandMenu: '메뉴 펼치기', collapseMenu: '메뉴 접기',
@@ -3907,6 +3979,11 @@ var MSG = {
     hdNone: 'لا توجد ألعاب مخفية. أخفِ لعبة من صفحة تفاصيلها.',
     hdAllTitle: 'إظهار كل الألعاب؟', hdAllText: 'تعود {n} من العناصر المخفية إلى الفحص، بما فيها المجلدات المستبعدة يدويًا في config.toml. وتعود ألعابها إلى الشاشة الرئيسية.',
     hdLoadFailed: 'تعذّر تحميل الألعاب المخفية: {error}', hdUnhideFailed: 'تعذّر إظهار اللعبة: {error}',
+    filesTab: 'الملفات', flRoots: 'مجلدات المسح', flUp: 'لأعلى', flOpen: 'فتح',
+    flExclude: 'استبعاد', flInclude: 'تضمين', flExcluded: 'مستبعد',
+    flHint: 'الاستبعاد يُخرج مجلدًا أو ملفًا من المسح، والتضمين يعيده حتى داخل مجلد مستبعد. يمر المسح على مجلدات المسح ومستوى واحد من المجلدات تحتها فقط.',
+    flEmpty: 'هذا المجلد فارغ.', flTruncated: 'تُعرض أول {n} عناصر فقط.',
+    flLoadFailed: 'تعذّر فتح المجلد: {error}', flSetFailed: 'تعذّر التغيير: {error}',
     gAppearance: 'المظهر', uiTheme: 'السمة', themeDark: 'داكن', themeLight: 'فاتح', uiScheme: 'نظام الألوان',
     gLibrary: 'المكتبة والمسح', gEmu: 'المحاكيات',
     gNotify: 'الإشعارات والسجل', gMaint: 'الصيانة', expandMenu: 'توسيع القائمة', collapseMenu: 'طي القائمة',
@@ -4588,6 +4665,78 @@ async function unhide(path) {
 $('hdall').onclick = function () {
   ask(t('hdAllTitle'), t('hdAllText', { n: hiddenList.length }), t('hdUnhideAll'), function () { unhide(null); });
 };
+// Files screen: one folder (POST /api/files; '' = the scan roots), Open / Exclude / Include per
+// entry. Exclude and Include go through /api/v1/manual/remove and add, which follow quer3q's
+// include rules (web.rs set_excluded), so the tab never edits `exclude` or `include` itself.
+var filesDir = '', filesData = null, filesReq = 0;
+function renderFiles(d) {
+  var box = $('fllist'), list = d && Array.isArray(d.entries) ? d.entries : [];
+  // The focused button's (kind, path), so a reload after Exclude keeps the focus on its row.
+  var a = document.activeElement, fk = a && $('files').contains(a) ? a.getAttribute('data-fl') : null;
+  box.textContent = '';
+  list.forEach(function (f) {
+    var row = el('div', 'bprow'), name = el('div', 'bpname'), mark = el('span', 'bpstate', t('flExcluded'));
+    name.appendChild(el('b', null, f.dir ? f.name + '/' : f.name));
+    name.appendChild(el('span', null, f.dir ? '' : fmtSize(f.size)));
+    mark.hidden = !f.excluded;
+    row.appendChild(name); row.appendChild(mark);
+    if (f.dir) {
+      var open = el('button', 'small', t('flOpen'));
+      open.type = 'button';
+      open.setAttribute('data-fl', 'open:' + f.path);
+      open.setAttribute('aria-label', t('flOpen') + ' ' + f.path);
+      open.onclick = function () { loadFiles(f.path); };
+      row.appendChild(open);
+    }
+    var act = el('button', 'small', t(f.excluded ? 'flInclude' : 'flExclude'));
+    act.type = 'button';
+    act.setAttribute('data-fl', 'set:' + f.path);
+    act.setAttribute('aria-label', t(f.excluded ? 'flInclude' : 'flExclude') + ' ' + f.path);
+    act.onclick = function () { setExcluded(f.path, !f.excluded); };
+    row.appendChild(act);
+    box.appendChild(row);
+  });
+  setText($('flpath'), d && d.path ? d.path : t('flRoots'));
+  $('flroots').hidden = !(d && d.path);
+  $('flup').hidden = !(d && d.parent);
+  $('flempty').hidden = !d || !!list.length;
+  $('fltrunc').hidden = !(d && d.truncated);
+  setText($('fltrunc'), d && d.truncated ? t('flTruncated', { n: list.length }) : '');
+  if (fk != null || noFocus()) {
+    var btns = driveButtons('files'), same = btns.filter(function (b) { return b.getAttribute('data-fl') === fk; })[0];
+    if (same) same.focus(); else if (fk != null && btns[0]) btns[0].focus();
+  }
+}
+async function loadFiles(dir) {
+  var req = ++filesReq;
+  try {
+    var r = await fetch('/api/files', { method: 'POST', body: dir || '' });
+    if (!r.ok) throw new Error((await r.text()) || 'HTTP ' + r.status);
+    var d = await r.json();
+    if (req !== filesReq) return;
+    live($('flmsg'), null);
+    filesDir = d.path || '';
+    filesData = d;
+    renderFiles(d);
+  } catch (e) {
+    if (req === filesReq) live($('flmsg'), function () { return t('flLoadFailed', { error: e.message }); });
+  }
+}
+async function setExcluded(path, on) {
+  live($('flmsg'), null);
+  try {
+    var r = await fetch(on ? '/api/v1/manual/remove' : '/api/v1/manual/add', { method: 'POST', body: JSON.stringify({ path: path }) });
+    if (!r.ok) {
+      var why = 'HTTP ' + r.status;
+      try { why = (await r.json()).error || why; } catch (x) {}
+      live($('flmsg'), function () { return t('flSetFailed', { error: why }); });
+    }
+  } catch (e) { setBanner('offline', true); }
+  loadFiles(filesDir);
+  schedule(200);
+}
+$('flroots').onclick = function () { loadFiles(''); };
+$('flup').onclick = function () { if (filesData && filesData.parent) loadFiles(filesData.parent); };
 $('m-hide').onclick = function () {
   var g = openTid && findGame(openTid);
   if (!g) return;
@@ -5895,6 +6044,7 @@ function setView(v) {
   if (opening && v === 'fan') { renderFanCfg(); loadFan(); }
   else if (v === 'library') settingsRequest++;
   if (v === 'hiddengames') { live($('hdmsg'), null); loadHidden(); }
+  if (v === 'files') loadFiles(filesDir);
   if (v === 'install') loadInstall();
   renderInstallTab();
   saveNav();
@@ -5985,6 +6135,7 @@ function enterView() {
   if (!$('drives').hidden) { if (driveButtons()[0]) driveButtons()[0].focus(); }
   else if (!$('backports').hidden) { if (driveButtons('backports')[0]) driveButtons('backports')[0].focus(); }
   else if (!$('hiddengames').hidden) { if (driveButtons('hiddengames')[0]) driveButtons('hiddengames')[0].focus(); }
+  else if (!$('files').hidden) { if (driveButtons('files')[0]) driveButtons('files')[0].focus(); }
   else if (!$('install').hidden) { if (driveButtons('install')[0]) driveButtons('install')[0].focus(); }
   else if (!$('fan').hidden) { if (fields('fan')[0]) fields('fan')[0].focus(); }
   else if ($('library').hidden) fields()[0].focus(); else focusChip();
@@ -6098,6 +6249,7 @@ document.addEventListener('keydown', function (e) {
   if ($('drives').contains(t)) { e.preventDefault(); moveInDrives(t, k); return; }
   if ($('backports').contains(t)) { e.preventDefault(); moveInDrives(t, k, 'backports'); return; }
   if ($('hiddengames').contains(t)) { e.preventDefault(); moveInDrives(t, k, 'hiddengames'); return; }
+  if ($('files').contains(t)) { e.preventDefault(); moveInDrives(t, k, 'files'); return; }
   if ($('install').contains(t)) { e.preventDefault(); moveInDrives(t, k, 'install'); return; }
   if (t === $('q')) {
     if (k === 'ArrowDown' && cards().length) { e.preventDefault(); cards()[0].focus(); }
@@ -6127,7 +6279,7 @@ function renderAll() {
   applyUi(uiNow);
   fillLangSelect();
   setText($('logtoggle'), t(logOpen ? 'hideLog' : 'showLog'));
-  ['offline', 'lowspace', 'paused', 'smsg', 'fmsg', 'eject', 'amprstatus', 'amprmsg', 'hdmsg', 'imsg'].forEach(function (id) { if ($(id)._live) live($(id), $(id)._live); });
+  ['offline', 'lowspace', 'paused', 'smsg', 'fmsg', 'eject', 'amprstatus', 'amprmsg', 'hdmsg', 'flmsg', 'imsg'].forEach(function (id) { if ($(id)._live) live($(id), $(id)._live); });
   renderUpdate();
   if (state) {
     var games = Array.isArray(state.games) ? state.games : [];
@@ -6135,6 +6287,7 @@ function renderAll() {
     renderStorage(state.drives);
     renderBackports(games);
     renderHidden(hiddenList);
+    if (filesData) renderFiles(filesData);
     renderInstall();
     renderGrid(games);
     if (modalOpen()) { renderModal(); if ($('m-legend')._redo) $('m-legend')._redo(); }

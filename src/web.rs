@@ -662,6 +662,7 @@ fn route(state: &Arc<State>, head: &str, body: &[u8], loopback: bool) -> Reply {
             Err(f) => f.text(),
         },
         ("POST", "/api/unhide") => unhide(state, body),
+        ("POST", "/api/files") => files(state, body),
         ("POST", "/api/hidden/delete") => delete_hidden(state, body),
         ("POST", "/api/unhide-all") => unhide_all(state),
         ("POST", p) if p.starts_with("/api/backport/delete/") => match delete_backport(state, &p["/api/backport/delete/".len()..]) {
@@ -1798,6 +1799,58 @@ fn delete_hidden(state: &State, body: &[u8]) -> Reply {
         return reply(500, "text/plain", format!("deleted; still listed as hidden: {e}"));
     }
     no_content()
+}
+
+/// At most this many entries in one /api/files answer (ps5-dump-forge's LIST_MAX).
+const LIST_MAX: usize = 10_000;
+
+/// POST /api/files, body = a folder (empty = the scan roots that exist): the Files tab's listing,
+/// a port of ps5-dump-forge's listing::list_dir. Folders first, then by name; non-UTF-8 and
+/// unreadable entries left out; each with `excluded` (scan::excluded) so the tab shows what the scan
+/// skips. The tab includes and excludes through /api/v1/manual/{add,remove}.
+/// ponytail: a link keeps its own path (the one the scan and `exclude` see), not its target's; a
+/// truncated listing is the first 10,000 the folder yields, sorted, not the first 10,000 by name.
+fn files(state: &State, body: &[u8]) -> Reply {
+    let Ok(path) = std::str::from_utf8(body) else { return reply(400, "text/plain", "path: expected UTF-8") };
+    let (exclude, include, roots) = {
+        let s = state.settings.lock().unwrap();
+        let roots = if s.scan_paths.is_empty() { storage::default_scan_roots() } else { s.scan_paths.clone() };
+        (s.exclude.clone(), s.include.clone(), roots)
+    };
+    let excluded = |p: &Path| crate::scan::excluded(p, &exclude, &include);
+    if path.is_empty() {
+        let entries: Vec<_> = roots.iter().filter(|r| Path::new(r).is_dir())
+            .map(|r| serde_json::json!({"name": r, "path": r, "dir": true, "size": null, "link": false, "excluded": excluded(Path::new(r))}))
+            .collect();
+        return reply(200, "application/json", serde_json::json!({"path": null, "parent": null, "entries": entries, "truncated": false}).to_string());
+    }
+    let Some(dir) = exclude_entry(path) else { return reply(400, "text/plain", "path: expected an absolute path") };
+    let dir = PathBuf::from(dir);
+    let read = match fs::read_dir(&dir) {
+        Ok(read) => read,
+        Err(e) => return reply(if e.kind() == std::io::ErrorKind::NotFound { 404 } else { 500 }, "text/plain", e.to_string()),
+    };
+    let (mut entries, mut truncated) = (Vec::new(), false);
+    for entry in read.flatten() {
+        let Ok(name) = entry.file_name().into_string() else { continue };
+        if entries.len() == LIST_MAX {
+            truncated = true;
+            break;
+        }
+        let full = dir.join(&name);
+        let link = entry.file_type().is_ok_and(|t| t.is_symlink());
+        // A link: what it points at is a folder or has the size; a dangling one: the link itself.
+        let Ok(meta) = fs::metadata(&full).or_else(|_| entry.metadata()) else { continue };
+        entries.push((name, full, meta.is_dir(), meta.len(), link));
+    }
+    entries.sort_by(|a, b| b.2.cmp(&a.2).then_with(|| a.0.cmp(&b.0)));
+    let entries: Vec<_> = entries.into_iter().map(|(name, full, is_dir, len, link)| serde_json::json!({
+        "name": name, "path": full.to_string_lossy(), "dir": is_dir, "size": (!is_dir).then_some(len), "link": link,
+        "excluded": excluded(&full),
+    })).collect();
+    let parent = dir.parent().map(|p| p.to_string_lossy().into_owned());
+    reply(200, "application/json", serde_json::json!({"path": dir.to_string_lossy(), "parent": parent, "entries": entries,
+        "truncated": truncated}).to_string())
 }
 
 /// POST /api/unhide, body = an `exclude` path: as /api/v1/manual/add; 404 when it was not excluded.
