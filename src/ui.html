@@ -948,6 +948,9 @@ button.swatch[aria-checked="true"] { border-color: transparent; box-shadow: none
 /* Files tab: a folder's name is the button that opens it; Excluded is red; the path above the list
    is one button per folder. */
 .bprow .bpstate.off { background: var(--danger-bg); color: var(--danger); }
+/* The row action matches what it does: Exclude red (button.danger), Include green. */
+.bprow button.ok { background: var(--ok-bg); color: var(--ok); }
+.bprow button.ok:hover { opacity: 0.85; }
 .bprow button.bpname { -webkit-box-orient: vertical; flex-direction: column; align-items: flex-start; height: auto;
   min-height: 2.6rem; padding: var(--space-2) var(--space-3); text-align: start; white-space: normal; }
 .bprow button.bpname b { max-width: 100%; }
@@ -4701,7 +4704,7 @@ function renderFiles(d) {
     }
     mark.hidden = !f.excluded && !f.included;
     row.appendChild(name); row.appendChild(mark);
-    var act = el('button', 'small', t(f.excluded ? 'flInclude' : 'flExclude'));
+    var act = el('button', 'small ' + (f.excluded ? 'ok' : 'danger'), t(f.excluded ? 'flInclude' : 'flExclude'));
     act.type = 'button';
     act.setAttribute('data-fl', 'set:' + f.path);
     act.setAttribute('aria-label', t(f.excluded ? 'flInclude' : 'flExclude') + ' ' + f.path);
