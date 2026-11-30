@@ -956,7 +956,7 @@ answers, and two copies would scan at once. The install fails and its marker mea
 - `POST /api/unhide-all` -> `exclude` emptied in one `change_settings` save, scan woken, 204; 404 when it was empty.
 - `POST /api/files`, body: an absolute folder path, empty = the scan roots that exist -> `{path, parent, entries: [{name, path, dir, size, link, excluded, included}], truncated}`
   (the roots: `path` and `parent` null), a port of ps5-dump-forge's `listing::list_dir`: folders first, then by name, at most 10,000 entries, non-UTF-8 and
-  unreadable entries left out, a link listed by its own path (the one `exclude` sees), `excluded` = `scan::excluded`, `included` = the path is an `include` entry and not excluded. 400 for a path that is not absolute
+  unreadable entries left out, a link listed by its own path (the one `exclude` sees), `excluded` = `scan::excluded`, `included` = the path's own `include` entry overrides an `exclude` entry above it (scanned now, skipped without it). 400 for a path that is not absolute
   UTF-8, 404 when it does not exist, 500 for another read error. The Files tab: Open walks into a folder, Up to `parent`, Scan folders back to the roots, Circle/Backspace one folder back (to the roots from a scan root or a folder outside them, to the Library from the roots);
   Exclude and Include call `/api/v1/manual/remove` and `/api/v1/manual/add` with the entry's path.
 - `POST /api/backport/delete/<TID>` -> deletes the title's `backport` as the last scan recorded it (never a path
@@ -992,8 +992,9 @@ answers, and two copies would scan at once. The install fails and its marker mea
     RecompStore's installer polls it for its own tile until `installed` is true.
   - `manual/remove {path}` -> adds `path` to `exclude` (Kraken Mount sees every folder in its scan roots, so
     removing a manual source means not seeing it); `manual/add {path}` -> takes it off `exclude`. Both go by quer3q's
-    rule (`set_excluded`): add then puts `path` in `include` while an `exclude` entry above it still covers it; remove
-    first takes it off `include`, then adds it to `exclude` only while it is still scanned. `path` must be an
+    rule (`set_excluded`): add then puts `path` in `include` while an `exclude` entry above it still covers it, and drops
+    the `include` entries below `path` that no longer override an `exclude` entry (including a folder starts it over);
+    remove first takes it off `include`, then adds it to `exclude` only while it is still scanned (entries below stay). `path` must be an
     absolute string without control characters (400 EINVAL), stored as config.rs does (trailing `/` trimmed). Idempotent:
     `{status, changed}`; a change saves the config, wakes the scan loop and logs `<path>: added to|removed from the
     excluded paths from the web API`.
