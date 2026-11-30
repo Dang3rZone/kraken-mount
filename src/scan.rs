@@ -518,15 +518,22 @@ fn is_backports(path: &Path) -> bool {
 /// (/mnt/usbN, /mnt/extN): its homebrew and etaHEN/games are roots of their own, and walking
 /// every top folder of a drive (Movies/...) each pass costs too much on USB. A game two folders
 /// down, or in another folder at a drive's root, needs its own scanpath line.
-fn candidates(root: &Path, roots: &[String], exclude: &[String], listed: &mut HashSet<PathBuf>, result: &mut ScanResult) -> (Vec<PathBuf>, Vec<PathBuf>) {
+/// An excluded folder is opened only when an `include` entry lies under it (include_below), and
+/// then only for the entries `excluded` lets through; it is never a candidate itself.
+/// ponytail: the same depth limit holds for an include: one two folders down is not found.
+fn candidates(root: &Path, roots: &[String], exclude: &[String], include: &[String], listed: &mut HashSet<PathBuf>, result: &mut ScanResult) -> (Vec<PathBuf>, Vec<PathBuf>) {
     let (mut top, mut nested) = (Vec::new(), Vec::new());
     // Excluded paths are never opened: no listing, no scan error for an unreadable one.
-    if excluded(root, exclude) {
+    if excluded(root, exclude, include) && !include_below(root, include) {
         return (top, nested);
     }
     let drive_root = root.parent() == Some(Path::new("/mnt"));
     for path in list(root, result).unwrap_or_default() {
-        if is_backports(&path) || excluded(&path, exclude) || !listed.insert(path.clone()) {
+        if is_backports(&path) {
+            continue;
+        }
+        let out = excluded(&path, exclude, include);
+        if (out && !include_below(&path, include)) || (!out && !listed.insert(path.clone())) {
             continue;
         }
         let descend = !drive_root && path.is_dir()
@@ -534,29 +541,43 @@ fn candidates(root: &Path, roots: &[String], exclude: &[String], listed: &mut Ha
             && !roots.iter().any(|r| Path::new(r) == path);
         if descend {
             for child in list(&path, result).unwrap_or_default() {
-                if !is_backports(&child) && !excluded(&child, exclude) && listed.insert(child.clone()) {
+                if !is_backports(&child) && !excluded(&child, exclude, include) && listed.insert(child.clone()) {
                     nested.push(child);
                 }
             }
         }
-        top.push(path);
+        if !out {
+            top.push(path);
+        }
     }
     (top, nested)
 }
 
-/// Whether `path` is an `exclude` entry or lies under one (whole components, so /data/homebrew/A
-/// does not cover /data/homebrew/AB; a trailing `/` on an entry does not matter).
-pub fn excluded(path: &Path, exclude: &[String]) -> bool {
-    exclude.iter().any(|e| path.starts_with(e))
+/// Whether the scan skips `path`: the most specific `exclude` or `include` entry it is or lies
+/// under decides (most path components), `exclude` on a tie (quer3q, #135: Hide keeps working on
+/// an included path). No entry: not skipped. Whole components, so /data/homebrew/A does not cover
+/// /data/homebrew/AB; a trailing `/` on an entry does not matter.
+pub fn excluded(path: &Path, exclude: &[String], include: &[String]) -> bool {
+    let depth = |list: &[String]| list.iter().filter(|e| path.starts_with(e)).map(|e| Path::new(e).components().count()).max();
+    match (depth(exclude), depth(include)) {
+        (Some(x), Some(i)) => x >= i,
+        (x, None) => x.is_some(),
+        (None, Some(_)) => false,
+    }
+}
+
+/// Whether an `include` entry lies strictly under `path`: candidates then opens an excluded folder.
+fn include_below(path: &Path, include: &[String]) -> bool {
+    include.iter().any(|i| Path::new(i).starts_with(path) && Path::new(i) != path)
 }
 
 /// Finds the sources under `roots`: the .pkg files, image files (`crate::image`) and game folders (eboot.bin and
 /// sce_sys/param.json) directly in a root, and those one folder below it (see `candidates`).
-/// A source in `exclude` (see `excluded`) is skipped before it can claim its title id.
+/// A source `excluded` by `exclude` and `include` is skipped before it can claim its title id.
 /// Installed games (installed::list) claim first, at rank 0; `installing` (the title whose base
 /// install runs now) is reserved with no source (`claim_installed`). A patch or DLC .pkg goes to
 /// `packages`, never to `games` or `errors`.
-pub fn scan(roots: &[String], exclude: &[String], backports: bool, stability_wait: u64, installing: Option<&str>, ng_installed: &dyn Fn(&str) -> bool) -> ScanResult {
+pub fn scan(roots: &[String], exclude: &[String], include: &[String], backports: bool, stability_wait: u64, installing: Option<&str>, ng_installed: &dyn Fn(&str) -> bool) -> ScanResult {
     let mut result = ScanResult { games: Vec::new(), duplicates: Vec::new(), errors: Vec::new(), unstable: Vec::new(), packages: Vec::new() };
     // Title id -> (rank of the winner, its index in `games`; None while the winner is still being
     // copied or the title is being installed).
@@ -595,7 +616,7 @@ pub fn scan(roots: &[String], exclude: &[String], backports: bool, stability_wai
     let (mut listed, mut order, mut later) = (HashSet::new(), Vec::new(), Vec::new());
     for root in roots {
         let root = Path::new(root);
-        let (top, nested) = candidates(root, roots, exclude, &mut listed, &mut result);
+        let (top, nested) = candidates(root, roots, exclude, include, &mut listed, &mut result);
         order.extend(top.into_iter().map(|p| (root, p, false)));
         later.extend(nested.into_iter().map(|p| (root, p, true)));
     }
