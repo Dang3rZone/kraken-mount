@@ -951,7 +951,7 @@ answers, and two copies would scan at once. The install fails and its marker mea
 - `GET /api/qr` -> `{url, svg}`: `http://<LAN IP>:8097/` (the source address of a UDP socket connected to
   192.0.2.1, `lan_ip`; nothing is sent; else the request's Host when it is a LAN IPv4) and its QR code (the `qrcode`
   crate, as ps5-dump-forge), 404 without either. Fetched each time Settings opens. Shown inside Settings > Appearance, after a separator on the right of its rows (hidden under 700px).
-- `POST /api/unhide`, body: an `exclude` path -> as `manual/add` (`manual`): off `exclude`, saved, scan woken, 204;
+- `POST /api/unhide`, body: an `exclude` path -> as `manual/add` (`manual`): off `exclude` (into `include` when a folder above it is still excluded), saved, scan woken, 204;
   404 `not hidden` when it was not excluded, 400 for a path that is not absolute UTF-8, 500 when the save fails.
 - `POST /api/unhide-all` -> `exclude` emptied in one `change_settings` save, scan woken, 204; 404 when it was empty.
 - `POST /api/backport/delete/<TID>` -> deletes the title's `backport` as the last scan recorded it (never a path
@@ -986,7 +986,9 @@ answers, and two copies would scan at once. The install fails and its marker mea
     answers it; SMP's size, patch and DLC fields are not sent); 404 ENOENT when the title is not in the library.
     RecompStore's installer polls it for its own tile until `installed` is true.
   - `manual/remove {path}` -> adds `path` to `exclude` (Kraken Mount sees every folder in its scan roots, so
-    removing a manual source means not seeing it); `manual/add {path}` -> takes it off `exclude`. `path` must be an
+    removing a manual source means not seeing it); `manual/add {path}` -> takes it off `exclude`. Both go by quer3q's
+    rule (`set_excluded`): add then puts `path` in `include` while an `exclude` entry above it still covers it; remove
+    first takes it off `include`, then adds it to `exclude` only while it is still scanned. `path` must be an
     absolute string without control characters (400 EINVAL), stored as config.rs does (trailing `/` trimmed). Idempotent:
     `{status, changed}`; a change saves the config, wakes the scan loop and logs `<path>: added to|removed from the
     excluded paths from the web API`.
