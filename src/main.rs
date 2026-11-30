@@ -1049,7 +1049,7 @@ fn main() {
         fan::sync(&state);
         state.busy.store(true, Ordering::SeqCst);
         let roots = if s.scan_paths.is_empty() { storage::default_scan_roots() } else { s.scan_paths.clone() };
-        let r = scan::scan(&roots, &s.exclude, s.backports, s.stability_wait_secs, install::busy_tid().as_deref(), &|t| s.ng_installed(t));
+        let r = scan::scan(&roots, &s.exclude, &s.include, s.backports, s.stability_wait_secs, install::busy_tid().as_deref(), &|t| s.ng_installed(t));
         let scan_ms = pass.elapsed().as_millis();
         if state.game_running() {
             continue;
@@ -1105,7 +1105,11 @@ fn main() {
             }
             // Excluded since this pass loaded the settings (/api/v1/manual/remove, uninstall).
             // ponytail: a title staged before the change is still installed by install_staged below.
-            if scan::excluded(src.origin(), &state.settings.lock().unwrap().exclude) {
+            let out = {
+                let cur = state.settings.lock().unwrap();
+                scan::excluded(src.origin(), &cur.exclude, &cur.include)
+            };
+            if out {
                 continue;
             }
             process(&state, &s, src, &mut registered, &mut failed, &mut staged);
