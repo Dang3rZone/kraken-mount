@@ -222,7 +222,7 @@ fn process(
     } else if !forced && matches!(fresh, Fresh::Fresh) && registered.contains(tid) && src.kind == Kind::Installed {
         // The system mounts an installed title: only a leftover stack of ours is dropped (retried).
         drop_old_mount(s, tid);
-        state.update(&src.path, |g| g.status = "ready");
+        mark_ready(state, src);
         return;
     } else if !forced && matches!(fresh, Fresh::Fresh) && registered.contains(tid) {
         // Each scan: redo /system_ex/app/<TID> when it is gone or stale (USB replug, rest
@@ -234,7 +234,7 @@ fn process(
         };
         match r {
             Ok(()) => {
-                state.update(&src.path, |g| g.status = "ready");
+                mark_ready(state, src);
                 return;
             }
             Err(e) => Err(e),
@@ -371,6 +371,19 @@ fn install_staged(
         let l = i18n::lang();
         toast(s, &if r.is_ok() { i18n::registered_many(l, tids.len()) } else { i18n::failed_many(l, tids.len()) });
     }
+}
+
+/// "ready" for a title whose cache is fresh. A moved game has a new UI entry (`publish` matches by
+/// path) without its cache size and build time: read once here, not on every pass.
+fn mark_ready(state: &State, src: &Source) {
+    let missing = state.games.lock().unwrap().iter().any(|g| g.src.path == src.path && g.cache_built.is_none());
+    let info = missing.then(|| (cache::size(&src.title_id), cache::built_at(&src.title_id)));
+    state.update(&src.path, |g| {
+        g.status = "ready";
+        if let Some((size, built)) = info {
+            (g.cache_size, g.cache_built) = (size, built);
+        }
+    });
 }
 
 /// Status, toast (`notify`) and failure record of a processed title. Ok(true): registered now.
