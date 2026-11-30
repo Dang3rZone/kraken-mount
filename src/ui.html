@@ -668,7 +668,11 @@ button.rail-toggle:hover { background: var(--surface-2); color: var(--ink); }
   background: transparent; color: var(--ink-2); font-size: 1.1rem; font-weight: 500; text-align: start;
 }
 .rail .rail-item .icon { width: 1.4rem; height: 1.4rem; }
-.rail .rail-item:hover { background: var(--surface-2); color: var(--ink); }
+/* --line: --surface-2 is too close to --rail in the light themes. Pointer devices only: a tap leaves no stuck hover. */
+@media (hover: hover) { .rail .rail-item:hover { background: var(--line); color: var(--ink); } }
+/* Stop: red like Delete, without its fill (it asks first and a restart brings everything back). */
+.rail .rail-item.stop { color: var(--danger); }
+@media (hover: hover) { .rail .rail-item.stop:hover { background: var(--danger-bg); color: var(--danger); box-shadow: inset 0 0 0 1px var(--danger); } }
 .rail .rail-item[aria-selected="true"] { background: var(--accent-soft); color: var(--ink); font-weight: 600; }
 .rail .rail-item[aria-selected="true"] .icon { color: var(--accent); }
 .rail-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
@@ -774,9 +778,15 @@ button.drive .meter { width: 2.4rem; }
 }
 /* ponytail: padding-bottom keeps the card square (aspect-ratio needs Safari 15). */
 .card:before { content: ""; display: block; padding-bottom: 100%; }
-.card:hover, html.kbd .card:focus { background: var(--surface-2); -webkit-transform: translateY(-0.2rem); transform: translateY(-0.2rem); }
+html.kbd .card:focus { -webkit-transform: translateY(-0.2rem); transform: translateY(-0.2rem); }
 html.kbd .card:focus .info { background: var(--accent); }
 html.kbd .card:focus .info h3, html.kbd .card:focus .info p { color: var(--accent-ink); }
+/* The mouse gets the controller's look, so a hovered card reads as selected the same way. */
+@media (hover: hover) {
+  .card:hover { -webkit-transform: translateY(-0.2rem); transform: translateY(-0.2rem); }
+  .card:hover .info { background: var(--accent); }
+  .card:hover .info h3, .card:hover .info p { color: var(--accent-ink); }
+}
 .cover { position: absolute; left: 0; top: 0; right: 0; bottom: 0; overflow: hidden; }
 /* The scrim sits over the art (above .cover, under the labels) so the labels read on any cover. */
 .cover:after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 60%; background: var(--cover-scrim); }
@@ -801,7 +811,7 @@ html.kbd .card:focus .info h3, html.kbd .card:focus .info p { color: var(--accen
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 /* The band under the name: the scrim fades the art in, the label backdrop guarantees contrast. */
-.info { padding-top: var(--space-2); background: var(--label-bg); }
+.info { padding-top: var(--space-2); background: var(--label-bg); -webkit-transition: background-color var(--dur) var(--ease-out); transition: background-color var(--dur) var(--ease-out); }
 .empty { padding: var(--space-8) 0; text-align: center; color: var(--muted); }
 .empty p { margin-top: var(--space-2); }
 .empty code { color: var(--ink); font-family: var(--font-mono); }
@@ -1173,6 +1183,8 @@ html.kbd button.drive:focus, html.kbd .segmented button:focus, html.kbd button.s
   background: var(--accent); border-color: var(--accent); box-shadow: none; color: var(--accent-ink);
 }
 html.kbd .rail .rail-item:focus .icon { color: var(--accent-ink); }
+html.kbd .rail .rail-item.stop:focus { background: var(--danger); border-color: var(--danger); color: var(--danger-ink); }
+html.kbd .rail .rail-item.stop:focus .icon { color: var(--danger-ink); }
 html.kbd .seg-opt:focus .count, html.kbd .seg-opt[aria-pressed="true"]:focus .count { background: var(--accent-ink); color: var(--accent); }
 .search:focus, .row textarea:focus, .row input[type="number"]:focus, html.kbd .row select:focus { background-color: var(--accent-soft); border-color: transparent; }
 html.kbd .row:focus-within { background: var(--accent-soft); border-radius: var(--radius-sm); }
@@ -1228,7 +1240,7 @@ html.kbd .sheet button.primary:focus { background: var(--accent); border-color: 
     </button>
   </div>
   <div class="top-actions">
-    <button class="rail-item" id="stop" type="button" title="Stop Kraken Mount" data-i18n-title="stopApp">
+    <button class="rail-item stop" id="stop" type="button" title="Stop Kraken Mount" data-i18n-title="stopApp">
       <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg>
       <span class="stop-label rail-label" data-i18n="stop">Stop</span>
     </button>
