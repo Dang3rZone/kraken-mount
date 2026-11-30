@@ -395,7 +395,8 @@ Self-update (`src/update.rs`): always on, no setting, once per start, on its own
 `tag_name` is newer than `CARGO_PKG_VERSION` (`main::newer`) and the asset size is > 0.
 Scanning off: `POST /api/scanning` body `off` (the Settings switch "Disable scanning") sets `State::scan_off`, and the
 loop idles before it takes `work`: no scan/build/register/purge, what is registered and mounted stays, requests stay
-queued; body `on` wakes it. The UI shows a banner while it is off. In memory only: a restart scans again (the `/system_ex/app` mounts are gone after a reboot
+queued; body `on` wakes it. No pass also means no `/system_ex/app` remount after a USB replug or rest mode (the
+hint says so). The UI shows a banner while it is off. In memory only: a restart scans again (the `/system_ex/app` mounts are gone after a reboot
 and only a pass puts them back).
 Running game: while `launch::watch` reports a live session (`running`), the loop does no
 scan/build/register/purge (a game starting mid-scan stops the scan before the next title);
