@@ -1367,7 +1367,7 @@ html.kbd .sheet button.primary:focus { background: var(--accent); border-color: 
           <span data-i18n="flUp">Up</span></button>
       </div>
     </div>
-    <p class="bphint" data-i18n="flHint">Exclude keeps a folder or file out of the scan, Include brings one back, even inside an excluded folder. The scan only looks in the scan folders and one folder below them.</p>
+    <p class="bphint" data-i18n="flHint">Exclude keeps a folder or file out of the scan, Include brings one back, even inside an excluded folder. The scan only looks in the main folders and one folder below them, but never below a drive like /mnt/usb0.</p>
     <div class="flcrumbs" id="flpath" dir="ltr"></div>
     <p class="dstats" id="flcount" hidden></p>
     <p class="msg err" id="flmsg" role="alert"></p>
@@ -1752,7 +1752,7 @@ var MSG = {
     hdLoadFailed: 'Could not load hidden games: {error}', hdUnhideFailed: 'Could not unhide: {error}',
     filesTab: 'Files', flRoots: 'Main folders', flUp: 'Up', flOpen: 'Open',
     flExclude: 'Exclude', flInclude: 'Include', flExcluded: 'Excluded', flIncluded: 'Included',
-    flHint: 'Exclude keeps a folder or file out of the scan, Include brings one back, even inside an excluded folder. The scan only looks in the scan folders and one folder below them.',
+    flHint: 'Exclude keeps a folder or file out of the scan, Include brings one back, even inside an excluded folder. The scan only looks in the main folders and one folder below them, but never below a drive like /mnt/usb0.',
     flEmpty: 'This folder is empty.', flTruncated: 'Only the first {n} entries are shown.', flCount: '{n} of {total} excluded here',
     flLoadFailed: 'Could not open the folder: {error}', flSetFailed: 'Could not change it: {error}',
     gAppearance: 'Appearance', uiTheme: 'Theme', themeDark: 'Dark', themeLight: 'Light', uiScheme: 'Color scheme',
@@ -1945,7 +1945,7 @@ var MSG = {
     hdLoadFailed: 'Не удалось загрузить скрытые игры: {error}', hdUnhideFailed: 'Не удалось вернуть: {error}',
     filesTab: 'Файлы', flRoots: 'Основные папки', flUp: 'Вверх', flOpen: 'Открыть',
     flExclude: 'Исключить', flInclude: 'Включить', flExcluded: 'Исключено', flIncluded: 'Включено',
-    flHint: '«Исключить» убирает папку или файл из сканирования, «Включить» возвращает их, даже внутри исключённой папки. Сканируются только папки сканирования и папки на один уровень ниже.',
+    flHint: '«Исключить» убирает папку или файл из сканирования, «Включить» возвращает их, даже внутри исключённой папки. Сканируются только основные папки и папки на один уровень ниже, но никогда не ниже корня накопителя, например /mnt/usb0.',
     flEmpty: 'Папка пуста.', flTruncated: 'Показаны только первые {n} элементов.', flCount: 'Здесь исключено: {n} из {total}',
     flLoadFailed: 'Не удалось открыть папку: {error}', flSetFailed: 'Не удалось изменить: {error}',
     gAppearance: 'Оформление', uiTheme: 'Тема', themeDark: 'Тёмная', themeLight: 'Светлая', uiScheme: 'Цветовая схема',
@@ -2173,7 +2173,7 @@ var MSG = {
     hdLoadFailed: '无法加载已隐藏的游戏：{error}', hdUnhideFailed: '无法取消隐藏：{error}',
     filesTab: '文件', flRoots: '主文件夹', flUp: '上一级', flOpen: '打开',
     flExclude: '排除', flInclude: '包含', flExcluded: '已排除', flIncluded: '已包含',
-    flHint: '排除会让文件夹或文件不再被扫描，包含会将其恢复，即使位于已排除的文件夹中。扫描只查看扫描文件夹及其下一层文件夹。',
+    flHint: '排除会让文件夹或文件不再被扫描，包含会将其恢复，即使位于已排除的文件夹中。扫描只查看主文件夹及其下一层文件夹，但不会深入像 /mnt/usb0 这样的驱动器根目录。',
     flEmpty: '此文件夹为空。', flTruncated: '仅显示前 {n} 项。', flCount: '此处已排除 {n}/{total} 项',
     flLoadFailed: '无法打开文件夹：{error}', flSetFailed: '无法更改：{error}',
     gAppearance: '外观', uiTheme: '主题', themeDark: '深色', themeLight: '浅色', uiScheme: '配色方案',
@@ -2401,7 +2401,7 @@ var MSG = {
     hdLoadFailed: 'Ausgeblendete Spiele konnten nicht geladen werden: {error}', hdUnhideFailed: 'Einblenden fehlgeschlagen: {error}',
     filesTab: 'Dateien', flRoots: 'Hauptordner', flUp: 'Nach oben', flOpen: 'Öffnen',
     flExclude: 'Ausschließen', flInclude: 'Einschließen', flExcluded: 'Ausgeschlossen', flIncluded: 'Eingeschlossen',
-    flHint: 'Ausschließen nimmt einen Ordner oder eine Datei aus dem Scan, Einschließen holt sie zurück, auch in einem ausgeschlossenen Ordner. Der Scan sieht nur in die Scan-Ordner und eine Ordnerebene darunter.',
+    flHint: 'Ausschließen nimmt einen Ordner oder eine Datei aus dem Scan, Einschließen holt sie zurück, auch in einem ausgeschlossenen Ordner. Der Scan sieht nur in die Hauptordner und eine Ordnerebene darunter, aber nie unter ein Laufwerk wie /mnt/usb0.',
     flEmpty: 'Dieser Ordner ist leer.', flTruncated: 'Nur die ersten {n} Einträge werden angezeigt.', flCount: '{n} von {total} hier ausgeschlossen',
     flLoadFailed: 'Ordner konnte nicht geöffnet werden: {error}', flSetFailed: 'Änderung fehlgeschlagen: {error}',
     gAppearance: 'Darstellung', uiTheme: 'Design', themeDark: 'Dunkel', themeLight: 'Hell', uiScheme: 'Farbschema',
@@ -2629,7 +2629,7 @@ var MSG = {
     hdLoadFailed: 'No se pudieron cargar los juegos ocultos: {error}', hdUnhideFailed: 'No se pudo mostrar: {error}',
     filesTab: 'Archivos', flRoots: 'Carpetas principales', flUp: 'Subir', flOpen: 'Abrir',
     flExclude: 'Excluir', flInclude: 'Incluir', flExcluded: 'Excluido', flIncluded: 'Incluido',
-    flHint: 'Excluir deja una carpeta o un archivo fuera del escaneo, Incluir lo devuelve, incluso dentro de una carpeta excluida. El escaneo solo mira las carpetas de escaneo y un nivel de carpetas por debajo.',
+    flHint: 'Excluir deja una carpeta o un archivo fuera del escaneo, Incluir lo devuelve, incluso dentro de una carpeta excluida. El escaneo solo mira las carpetas principales y un nivel de carpetas por debajo, pero nunca por debajo de una unidad como /mnt/usb0.',
     flEmpty: 'Esta carpeta está vacía.', flTruncated: 'Solo se muestran las primeras {n} entradas.', flCount: '{n} de {total} excluidos aquí',
     flLoadFailed: 'No se pudo abrir la carpeta: {error}', flSetFailed: 'No se pudo cambiar: {error}',
     gAppearance: 'Apariencia', uiTheme: 'Tema', themeDark: 'Oscuro', themeLight: 'Claro', uiScheme: 'Esquema de color',
@@ -2857,7 +2857,7 @@ var MSG = {
     hdLoadFailed: 'Impossible de charger les jeux masqués : {error}', hdUnhideFailed: 'Impossible de réafficher : {error}',
     filesTab: 'Fichiers', flRoots: 'Dossiers principaux', flUp: 'Remonter', flOpen: 'Ouvrir',
     flExclude: 'Exclure', flInclude: 'Inclure', flExcluded: 'Exclu', flIncluded: 'Inclus',
-    flHint: "Exclure retire un dossier ou un fichier de l'analyse, Inclure le rétablit, même dans un dossier exclu. L'analyse ne regarde que les dossiers d'analyse et un niveau de dossiers en dessous.",
+    flHint: "Exclure retire un dossier ou un fichier de l'analyse, Inclure le rétablit, même dans un dossier exclu. L'analyse ne regarde que les dossiers principaux et un niveau de dossiers en dessous, jamais sous un disque comme /mnt/usb0.",
     flEmpty: 'Ce dossier est vide.', flTruncated: 'Seules les {n} premières entrées sont affichées.', flCount: '{n} sur {total} exclus ici',
     flLoadFailed: "Impossible d'ouvrir le dossier : {error}", flSetFailed: 'Impossible de modifier : {error}',
     gAppearance: 'Apparence', uiTheme: 'Thème', themeDark: 'Sombre', themeLight: 'Clair', uiScheme: 'Palette de couleurs',
@@ -3085,7 +3085,7 @@ var MSG = {
     hdLoadFailed: '非表示のゲームを読み込めませんでした: {error}', hdUnhideFailed: '再表示できませんでした: {error}',
     filesTab: 'ファイル', flRoots: 'メインフォルダー', flUp: '上へ', flOpen: '開く',
     flExclude: '除外', flInclude: '含める', flExcluded: '除外中', flIncluded: '含めています',
-    flHint: '除外するとフォルダーやファイルはスキャンされなくなり、含めると除外したフォルダーの中でも元に戻ります。スキャンはスキャンフォルダーとその1階層下のフォルダーだけを見ます。',
+    flHint: '除外するとフォルダーやファイルはスキャンされなくなり、含めると除外したフォルダーの中でも元に戻ります。スキャンはメインフォルダーとその1階層下だけを見ます。/mnt/usb0 のようなドライブの下は見ません。',
     flEmpty: 'このフォルダーは空です。', flTruncated: '最初の {n} 件だけを表示しています。', flCount: 'ここで除外中: {n} / {total}',
     flLoadFailed: 'フォルダーを開けませんでした: {error}', flSetFailed: '変更できませんでした: {error}',
     gAppearance: '外観', uiTheme: 'テーマ', themeDark: 'ダーク', themeLight: 'ライト', uiScheme: 'カラースキーム',
@@ -3313,7 +3313,7 @@ var MSG = {
     hdLoadFailed: 'Não foi possível carregar os jogos ocultos: {error}', hdUnhideFailed: 'Não foi possível reexibir: {error}',
     filesTab: 'Arquivos', flRoots: 'Pastas principais', flUp: 'Subir', flOpen: 'Abrir',
     flExclude: 'Excluir', flInclude: 'Incluir', flExcluded: 'Excluído', flIncluded: 'Incluído',
-    flHint: 'Excluir deixa uma pasta ou um arquivo fora da varredura, Incluir traz de volta, mesmo dentro de uma pasta excluída. A varredura só olha as pastas de varredura e um nível de pastas abaixo delas.',
+    flHint: 'Excluir deixa uma pasta ou um arquivo fora da varredura, Incluir traz de volta, mesmo dentro de uma pasta excluída. A varredura só olha as pastas principais e um nível de pastas abaixo delas, mas nunca abaixo de uma unidade como /mnt/usb0.',
     flEmpty: 'Esta pasta está vazia.', flTruncated: 'Só as primeiras {n} entradas são mostradas.', flCount: '{n} de {total} excluídos aqui',
     flLoadFailed: 'Não foi possível abrir a pasta: {error}', flSetFailed: 'Não foi possível alterar: {error}',
     gAppearance: 'Aparência', uiTheme: 'Tema', themeDark: 'Escuro', themeLight: 'Claro', uiScheme: 'Esquema de cores',
@@ -3541,7 +3541,7 @@ var MSG = {
     hdLoadFailed: 'Impossibile caricare i giochi nascosti: {error}', hdUnhideFailed: 'Impossibile mostrare di nuovo: {error}',
     filesTab: 'File', flRoots: 'Cartelle principali', flUp: 'Su', flOpen: 'Apri',
     flExclude: 'Escludi', flInclude: 'Includi', flExcluded: 'Escluso', flIncluded: 'Incluso',
-    flHint: 'Escludi toglie una cartella o un file dalla scansione, Includi lo riporta, anche dentro una cartella esclusa. La scansione guarda solo le cartelle di scansione e un livello di cartelle sotto.',
+    flHint: "Escludi toglie una cartella o un file dalla scansione, Includi lo riporta, anche dentro una cartella esclusa. La scansione guarda solo le cartelle principali e un livello di cartelle sotto, mai sotto un'unità come /mnt/usb0.",
     flEmpty: 'Questa cartella è vuota.', flTruncated: 'Sono mostrate solo le prime {n} voci.', flCount: '{n} di {total} esclusi qui',
     flLoadFailed: 'Impossibile aprire la cartella: {error}', flSetFailed: 'Impossibile modificare: {error}',
     gAppearance: 'Aspetto', uiTheme: 'Tema', themeDark: 'Scuro', themeLight: 'Chiaro', uiScheme: 'Schema colori',
@@ -3769,7 +3769,7 @@ var MSG = {
     hdLoadFailed: '숨긴 게임을 불러올 수 없습니다: {error}', hdUnhideFailed: '숨김 해제 실패: {error}',
     filesTab: '파일', flRoots: '기본 폴더', flUp: '위로', flOpen: '열기',
     flExclude: '제외', flInclude: '포함', flExcluded: '제외됨', flIncluded: '포함됨',
-    flHint: '제외하면 폴더나 파일이 스캔에서 빠지고, 포함하면 제외된 폴더 안에서도 다시 스캔됩니다. 스캔은 스캔 폴더와 그 바로 아래 폴더만 확인합니다.',
+    flHint: '제외하면 폴더나 파일이 스캔에서 빠지고, 포함하면 제외된 폴더 안에서도 다시 스캔됩니다. 스캔은 기본 폴더와 그 바로 아래 폴더만 확인하며, /mnt/usb0 같은 드라이브 아래는 보지 않습니다.',
     flEmpty: '이 폴더는 비어 있습니다.', flTruncated: '처음 {n}개 항목만 표시됩니다.', flCount: '여기서 {total}개 중 {n}개 제외됨',
     flLoadFailed: '폴더를 열 수 없습니다: {error}', flSetFailed: '변경할 수 없습니다: {error}',
     gAppearance: '모양', uiTheme: '테마', themeDark: '다크', themeLight: '라이트', uiScheme: '색 구성',
@@ -3997,7 +3997,7 @@ var MSG = {
     hdLoadFailed: 'تعذّر تحميل الألعاب المخفية: {error}', hdUnhideFailed: 'تعذّر إظهار اللعبة: {error}',
     filesTab: 'الملفات', flRoots: 'المجلدات الرئيسية', flUp: 'لأعلى', flOpen: 'فتح',
     flExclude: 'استبعاد', flInclude: 'تضمين', flExcluded: 'مستبعد', flIncluded: 'مضمَّن',
-    flHint: 'الاستبعاد يُخرج مجلدًا أو ملفًا من المسح، والتضمين يعيده حتى داخل مجلد مستبعد. يمر المسح على مجلدات المسح ومستوى واحد من المجلدات تحتها فقط.',
+    flHint: 'الاستبعاد يُخرج مجلدًا أو ملفًا من المسح، والتضمين يعيده حتى داخل مجلد مستبعد. يمر المسح على المجلدات الرئيسية ومستوى واحد من المجلدات تحتها فقط، ولا يدخل أبدًا تحت محرك مثل /mnt/usb0.',
     flEmpty: 'هذا المجلد فارغ.', flTruncated: 'تُعرض أول {n} عناصر فقط.', flCount: 'المستبعد هنا: {n} من {total}',
     flLoadFailed: 'تعذّر فتح المجلد: {error}', flSetFailed: 'تعذّر التغيير: {error}',
     gAppearance: 'المظهر', uiTheme: 'السمة', themeDark: 'داكن', themeLight: 'فاتح', uiScheme: 'نظام الألوان',
@@ -4702,7 +4702,8 @@ function renderFiles(d) {
       name.setAttribute('aria-label', t('flOpen') + ' ' + f.path);
       name.onclick = function () { loadFiles(f.path); };
     }
-    mark.hidden = !f.excluded && !f.included;
+    // Kept in the row when empty (invisible), so every row's name and button line up.
+    mark.style.visibility = f.excluded || f.included ? '' : 'hidden';
     row.appendChild(name); row.appendChild(mark);
     var act = el('button', 'small ' + (f.excluded ? 'ok' : 'danger'), t(f.excluded ? 'flInclude' : 'flExclude'));
     act.type = 'button';
