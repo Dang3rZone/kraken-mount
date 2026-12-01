@@ -1895,7 +1895,33 @@ fn file_size(body: &[u8]) -> Reply {
     reply(200, "application/json", serde_json::json!({"bytes": bytes}).to_string())
 }
 
-/// What /api/files/{rename,delete} never touch besides files::OWN: the images mounted now and the
+/// The entries of `list` at or under `from`, moved under `to` (a rename or move), or dropped when
+/// `to` is None (a delete). True when the list changed. Never leaves a duplicate.
+fn follow_entries(list: &mut Vec<String>, from: &Path, to: Option<&Path>) -> bool {
+    let mut changed = false;
+    let mut out: Vec<String> = Vec::with_capacity(list.len());
+    for entry in list.drain(..) {
+        let entry = match (Path::new(&entry).strip_prefix(from), to) {
+            (Err(_), _) => entry,
+            (Ok(_), None) => {
+                changed = true;
+                continue;
+            }
+            (Ok(rest), Some(to)) => {
+                changed = true;
+                let moved = if rest.as_os_str().is_empty() { to.to_path_buf() } else { to.join(rest) };
+                moved.to_string_lossy().into_owned()
+            }
+        };
+        if !out.contains(&entry) {
+            out.push(entry);
+        }
+    }
+    *list = out;
+    changed
+}
+
+/// What /api/files/{rename,move,delete} never touch besides files::OWN: the images mounted now and the
 /// running games' sources (files::refusal). A snapshot: a game launched right after is not in it.
 fn files_busy(state: &State) -> Vec<PathBuf> {
     let mut busy = crate::image::mounted();
@@ -1915,22 +1941,33 @@ fn file_op(state: &State, body: &[u8], op: &str) -> Reply {
         return reply(400, "text/plain", "path: expected an absolute path");
     };
     let busy = files_busy(state);
+    // Ok(the new path), None for a delete.
     let done = match op {
         "rename" => {
             let Some(name) = b.get("name").and_then(|v| v.as_str()) else { return reply(400, "text/plain", "name: expected a string") };
-            crate::files::rename(&path, name, &busy).map(|to| log!("{}: renamed to {} from the Files tab", path.display(), to.display()))
+            crate::files::rename(&path, name, &busy).map(Some)
         }
         "move" => {
             let Some(to) = b.get("to").and_then(|v| v.as_str()).and_then(crate::files::clean) else {
                 return reply(400, "text/plain", "to: expected an absolute path");
             };
-            crate::files::move_into(&path, &to, &busy).map(|to| log!("{}: moved to {} from the Files tab", path.display(), to.display()))
+            crate::files::move_into(&path, &to, &busy).map(Some)
         }
-        _ => crate::files::delete(&path, &busy).map(|()| log!("{}: deleted from the Files tab", path.display())),
+        _ => crate::files::delete(&path, &busy).map(|()| None),
     };
     match done {
-        Ok(()) => {
-            state.wake();
+        Ok(to) => {
+            match &to {
+                Some(to) => log!("{}: {op}d to {} from the Files tab", path.display(), to.display()),
+                None => log!("{}: deleted from the Files tab", path.display()),
+            }
+            // The exclude/include entries go with it (a hidden game moved stays hidden), or away
+            // with a delete; change_settings wakes the scan, a failed save is logged there.
+            let what = format!("{op} {}", path.display());
+            let follow = |s: &mut Settings| follow_entries(&mut s.exclude, &path, to.as_deref()) | follow_entries(&mut s.include, &path, to.as_deref());
+            if !matches!(change_settings(state, &what, follow), Ok(true)) {
+                state.wake();
+            }
             no_content()
         }
         Err(why) => {
