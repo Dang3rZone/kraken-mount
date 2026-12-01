@@ -4873,7 +4873,13 @@ $('flmovehere').onclick = async function () {
   if (done) filesMove = null;
   afterOp(done);
 };
-$('flmovecancel').onclick = function () { filesMove = null; renderMove(); var b = driveButtons('files')[0]; if (b) b.focus(); };
+$('flmovecancel').onclick = function () {
+  filesMove = null;
+  live($('flmsg'), null);
+  renderMove();
+  var b = driveButtons('files')[0];
+  if (b) b.focus();
+};
 
 // The open folder's path: one button per folder above it, then the open folder as text.
 function renderCrumbs(path) {

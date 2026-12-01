@@ -1922,12 +1922,13 @@ fn follow_entries(list: &mut Vec<String>, from: &Path, to: Option<&Path>) -> boo
 }
 
 /// What /api/files/{rename,move,delete} never touch besides files::OWN: the images mounted now and the
-/// running games' sources (files::refusal). A snapshot: a game launched right after is not in it.
-fn files_busy(state: &State) -> Vec<PathBuf> {
-    let mut busy = crate::image::mounted();
+/// running games' sources (files::refusal).
+fn files_busy(state: &State) -> crate::files::Busy {
     let running: Vec<String> = state.running.lock().unwrap().iter().cloned().collect();
-    busy.extend(running.iter().filter_map(|t| state.source(t)).map(|s| s.origin().to_path_buf()));
-    busy
+    crate::files::Busy {
+        mounted: crate::image::mounted(),
+        running: running.iter().filter_map(|t| state.source(t)).map(|s| s.origin().to_path_buf()).collect(),
+    }
 }
 
 /// POST /api/files/rename `{path, name}` (a new name in the same folder), /api/files/move

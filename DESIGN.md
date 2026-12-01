@@ -834,10 +834,11 @@ pub(crate) fn safe_delete_source(src: &scan::Source, roots: &[String]) -> Result
 pub const OWN: [&str; 2] = ["/data/krakenmount", image::MOUNT_BASE];
 pub enum Error { Refused(String), Failed(String) } // code(): 409, 500
 pub fn clean(path: &str) -> Option<PathBuf>; // absolute, no `..`, rebuilt from its components
-pub fn refusal(path: &Path, verb: &str, busy: &[PathBuf]) -> Option<String>; // a link, not a file or folder, a drive's root, OWN, or a busy path (is, holds or is inside one; as typed and resolved)
-pub fn rename(path: &Path, name: &str, busy: &[PathBuf]) -> Result<PathBuf, Error>; // same folder, never over another entry (a case-only rename is fine)
-pub fn move_into(path: &Path, to: &Path, busy: &[PathBuf]) -> Result<PathBuf, Error>; // same st_dev only, never over an entry, into itself, OWN or a busy path
-pub fn delete(path: &Path, busy: &[PathBuf]) -> Result<(), Error>; // a folder with everything in it, links removed, not followed
+pub struct Busy { pub mounted: Vec<PathBuf>, pub running: Vec<PathBuf> } // each with its own refusal: exclude a mounted image first, close a running game first
+pub fn refusal(path: &Path, verb: &str, busy: &Busy) -> Option<String>; // a link, not a file or folder, a drive's root, OWN, or a busy path (is, holds or is inside one; as typed and resolved)
+pub fn rename(path: &Path, name: &str, busy: &Busy) -> Result<PathBuf, Error>; // same folder, never over another entry (a case-only rename is fine)
+pub fn move_into(path: &Path, to: &Path, busy: &Busy) -> Result<PathBuf, Error>; // same st_dev only, never over an entry, into itself, OWN or a busy path
+pub fn delete(path: &Path, busy: &Busy) -> Result<(), Error>; // a folder with everything in it, links removed, not followed
 
 // image.rs (for files.rs)
 pub fn mounted() -> Vec<PathBuf>; // the image files recorded for each live mount under MOUNT_BASE
