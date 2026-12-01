@@ -1,0 +1,148 @@
+// The Files tab's rename, move and delete (web.rs /api/files/*), with the checks ported from
+// ps5-dump-forge's core/src/delete.rs (`check`, `move_`), cut down to local paths: no network
+// shares, no job table. On top of those, Kraken Mount's own: never its data, a mounted image or
+// the running game's source (quer3q, #144).
+// ponytail: moves stay on one drive, as in dump-forge: a rename across drives can panic the PS5
+// kernel, and a copy needs a free space check, progress and cancel (later, its own PR).
+
+use std::fs;
+use std::io::ErrorKind;
+use std::os::unix::fs::MetadataExt;
+use std::path::{Component, Path, PathBuf};
+
+/// Why a rename, move or delete did not happen (dump-forge's DeleteError, cut down).
+#[derive(Debug)]
+pub enum Error {
+    /// Checked first: nothing was changed.
+    Refused(String),
+    /// The change itself failed; a folder being deleted may be partly gone.
+    Failed(String),
+}
+
+impl Error {
+    /// The HTTP status for it: 409 refused, 500 failed.
+    pub fn code(&self) -> u16 {
+        match self {
+            Error::Refused(_) => 409,
+            Error::Failed(_) => 500,
+        }
+    }
+}
+
+impl std::fmt::Display for Error {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let (Error::Refused(m) | Error::Failed(m)) = self;
+        f.write_str(m)
+    }
+}
+
+/// Kraken Mount's own data: its config, caches and logs, and the image mount points.
+pub const OWN: [&str; 2] = ["/data/krakenmount", crate::image::MOUNT_BASE];
+
+/// `path` as typed, rebuilt from its components (no trailing `/`, no `.`); None for a relative
+/// path or one with `..` (the checks compare paths as text too).
+pub fn clean(path: &str) -> Option<PathBuf> {
+    let p = Path::new(path);
+    if !p.is_absolute() || path.chars().any(char::is_control) || p.components().any(|c| c == Component::ParentDir) {
+        return None;
+    }
+    Some(p.components().collect())
+}
+
+/// Whether `a` is `b`, holds it or is inside it (whole components).
+fn overlaps(a: &Path, b: &Path) -> bool {
+    a.starts_with(b) || b.starts_with(a)
+}
+
+/// Why `path` may not be renamed, moved or deleted (`verb` names it in the message), or None.
+/// `busy`: the image files mounted now and the running games' sources (web.rs `files_busy`); a
+/// path that is one of them, holds one or lies inside one is refused. Checked as typed and as
+/// resolved, so a link higher up the path does not get around them.
+pub fn refusal(path: &Path, verb: &str, busy: &[PathBuf]) -> Option<String> {
+    let shown = path.display();
+    let meta = match fs::symlink_metadata(path) {
+        Ok(m) => m,
+        Err(e) if e.kind() == ErrorKind::NotFound => return Some(format!("{shown} does not exist")),
+        Err(e) => return Some(format!("reading {shown}: {e}")),
+    };
+    if meta.file_type().is_symlink() {
+        return Some(format!("{shown} is a link; pick what it points at instead"));
+    }
+    if !meta.is_file() && !meta.is_dir() {
+        return Some(format!("{shown} is not a file or folder"));
+    }
+    // A drive's root, or a folder another volume is mounted on (/data, /mnt/usb0, an image mount).
+    let root = match path.parent() {
+        None => true,
+        Some(parent) => fs::metadata(parent).map_or(true, |p| p.dev() != meta.dev()),
+    };
+    if root {
+        return Some(format!("{shown} is the root of a drive or volume, which is not {verb}d"));
+    }
+    let real = path.canonicalize().unwrap_or_else(|_| path.to_path_buf());
+    for own in OWN {
+        let own = Path::new(own);
+        let own_real = own.canonicalize().unwrap_or_else(|_| own.to_path_buf());
+        if overlaps(path, own) || overlaps(&real, &own_real) {
+            return Some(format!("{shown} is, or holds, Kraken Mount's own data ({}), which is not {verb}d", own.display()));
+        }
+    }
+    for b in busy {
+        let b_real = b.canonicalize().unwrap_or_else(|_| b.clone());
+        if overlaps(path, b) || overlaps(&real, &b_real) {
+            return Some(format!("{shown} is, holds or is inside {}, which is mounted or running now; stop the game first", b.display()));
+        }
+    }
+    None
+}
+
+/// Why `name` is not a valid new name for an entry, or None.
+pub fn bad_name(name: &str) -> Option<&'static str> {
+    if name.is_empty() || name == "." || name == ".." {
+        Some("the name is empty")
+    } else if name.contains('/') || name.chars().any(char::is_control) {
+        Some("the name has a / or a control character")
+    } else if name.len() > 255 {
+        Some("the name is longer than 255 bytes")
+    } else {
+        None
+    }
+}
+
+/// Whether `a` and `b` are the same file or folder (a case-only rename on exFAT finds the entry
+/// itself at its new name).
+fn same_entry(a: &Path, b: &Path) -> bool {
+    match (fs::symlink_metadata(a), fs::symlink_metadata(b)) {
+        (Ok(a), Ok(b)) => a.dev() == b.dev() && a.ino() == b.ino(),
+        _ => false,
+    }
+}
+
+/// Renames `path` to `name` in the same folder; never over another entry. The new path.
+pub fn rename(path: &Path, name: &str, busy: &[PathBuf]) -> Result<PathBuf, Error> {
+    if let Some(why) = refusal(path, "rename", busy) {
+        return Err(Error::Refused(why));
+    }
+    if let Some(why) = bad_name(name) {
+        return Err(Error::Refused(why.to_string()));
+    }
+    let to = path.parent().unwrap_or(Path::new("/")).join(name);
+    if to == path {
+        return Err(Error::Refused(format!("{} already has that name", path.display())));
+    }
+    if fs::symlink_metadata(&to).is_ok() && !same_entry(path, &to) {
+        return Err(Error::Refused(format!("{} already exists", to.display())));
+    }
+    fs::rename(path, &to).map_err(|e| Error::Failed(format!("renaming {}: {e}", path.display())))?;
+    Ok(to)
+}
+
+/// Deletes `path`, a file or a folder with everything in it (links inside removed, not followed).
+pub fn delete(path: &Path, busy: &[PathBuf]) -> Result<(), Error> {
+    if let Some(why) = refusal(path, "delete", busy) {
+        return Err(Error::Refused(why));
+    }
+    let shown = path.display();
+    let r = if fs::symlink_metadata(path).is_ok_and(|m| m.is_dir()) { fs::remove_dir_all(path) } else { fs::remove_file(path) };
+    r.map_err(|e| Error::Failed(format!("deleting {shown}: {e}; some of it may already be gone")))
+}

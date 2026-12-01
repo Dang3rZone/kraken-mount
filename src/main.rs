@@ -16,6 +16,7 @@ mod cache;
 mod config;
 mod crash;
 mod fan;
+mod files;
 mod launch;
 mod net;
 mod register;
