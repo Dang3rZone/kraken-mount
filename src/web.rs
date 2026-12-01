@@ -677,6 +677,8 @@ fn route(state: &Arc<State>, head: &str, body: &[u8], loopback: bool) -> Reply {
         },
         ("POST", "/api/unhide") => unhide(state, body),
         ("POST", "/api/files") => files(state, body),
+        ("POST", "/api/files/rename") => file_op(state, body, "rename"),
+        ("POST", "/api/files/delete") => file_op(state, body, "delete"),
         ("POST", "/api/hidden/delete") => delete_hidden(state, body),
         ("POST", "/api/unhide-all") => unhide_all(state),
         ("POST", p) if p.starts_with("/api/backport/delete/") => match delete_backport(state, &p["/api/backport/delete/".len()..]) {
@@ -1873,6 +1875,44 @@ fn files(state: &State, body: &[u8]) -> Reply {
     let parent = dir.parent().map(|p| p.to_string_lossy().into_owned());
     reply(200, "application/json", serde_json::json!({"path": dir.to_string_lossy(), "parent": parent, "entries": entries,
         "truncated": truncated}).to_string())
+}
+
+/// What /api/files/{rename,delete} never touch besides files::OWN: the images mounted now and the
+/// running games' sources (files::refusal). A snapshot: a game launched right after is not in it.
+fn files_busy(state: &State) -> Vec<PathBuf> {
+    let mut busy = crate::image::mounted();
+    let running: Vec<String> = state.running.lock().unwrap().iter().cloned().collect();
+    busy.extend(running.iter().filter_map(|t| state.source(t)).map(|s| s.origin().to_path_buf()));
+    busy
+}
+
+/// POST /api/files/rename `{path, name}` (a new name in the same folder) and /api/files/delete
+/// `{path}` (a file or a folder with everything in it, for good), from the Files tab. 204, or the
+/// refusal as text: 400 for a bad request, 409 when files::refusal says no, 500 when the change
+/// itself failed. The scan is woken, so a renamed game folder is found as moved.
+fn file_op(state: &State, body: &[u8], op: &str) -> Reply {
+    let Ok(b) = serde_json::from_slice::<Obj>(body) else { return reply(400, "text/plain", "expected a JSON object") };
+    let Some(path) = b.get("path").and_then(|v| v.as_str()).and_then(crate::files::clean) else {
+        return reply(400, "text/plain", "path: expected an absolute path");
+    };
+    let busy = files_busy(state);
+    let done = match op {
+        "rename" => {
+            let Some(name) = b.get("name").and_then(|v| v.as_str()) else { return reply(400, "text/plain", "name: expected a string") };
+            crate::files::rename(&path, name, &busy).map(|to| log!("{}: renamed to {} from the Files tab", path.display(), to.display()))
+        }
+        _ => crate::files::delete(&path, &busy).map(|()| log!("{}: deleted from the Files tab", path.display())),
+    };
+    match done {
+        Ok(()) => {
+            state.wake();
+            no_content()
+        }
+        Err(why) => {
+            log!("{}: {op} from the Files tab: {why}", path.display());
+            reply(why.code(), "text/plain", why.to_string())
+        }
+    }
 }
 
 /// POST /api/unhide, body = an `exclude` path: as /api/v1/manual/add; 404 when it was not excluded.

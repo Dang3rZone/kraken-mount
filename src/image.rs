@@ -165,6 +165,16 @@ fn c_path(p: &Path) -> io::Result<CString> {
     CString::new(p.as_os_str().as_encoded_bytes()).map_err(|_| Error::from(ErrorKind::InvalidInput))
 }
 
+/// The image files mounted under MOUNT_BASE now, as recorded for each live mount point (the Files
+/// tab never renames, moves or deletes them: files::refusal).
+pub fn mounted() -> Vec<PathBuf> {
+    let Ok(dir) = fs::read_dir(MOUNT_BASE) else { return Vec::new() };
+    dir.flatten().map(|e| e.path())
+        .filter(|mp| matches!(mounted_at(mp), Ok(Some(_))))
+        .filter_map(|mp| recorded(&mp).map(|(_, image)| image))
+        .collect()
+}
+
 /// statfs of `mp` when it is a mount point: (fstype, from). Err for a dead mount (drive gone).
 fn mounted_at(mp: &Path) -> io::Result<Option<(String, String)>> {
     let c = c_path(mp)?;
