@@ -829,6 +829,18 @@ pub fn https_get(url: &str, max: usize) -> std::io::Result<Vec<u8>>;
 
 // web.rs (shared with install.rs: the source delete of install_delete_source)
 pub(crate) fn safe_delete_source(src: &scan::Source, roots: &[String]) -> Result<(), &'static str>; // inside a scan root, no symlink, the kind's file; Err: the reason
+
+// files.rs (the Files tab's rename, move and delete; checks ported from ps5-dump-forge's delete.rs)
+pub const OWN: [&str; 2] = ["/data/krakenmount", image::MOUNT_BASE];
+pub enum Error { Refused(String), Failed(String) } // code(): 409, 500
+pub fn clean(path: &str) -> Option<PathBuf>; // absolute, no `..`, rebuilt from its components
+pub fn refusal(path: &Path, verb: &str, busy: &[PathBuf]) -> Option<String>; // a link, not a file or folder, a drive's root, OWN, or a busy path (is, holds or is inside one; as typed and resolved)
+pub fn rename(path: &Path, name: &str, busy: &[PathBuf]) -> Result<PathBuf, Error>; // same folder, never over another entry (a case-only rename is fine)
+pub fn move_into(path: &Path, to: &Path, busy: &[PathBuf]) -> Result<PathBuf, Error>; // same st_dev only, never over an entry, into itself, OWN or a busy path
+pub fn delete(path: &Path, busy: &[PathBuf]) -> Result<(), Error>; // a folder with everything in it, links removed, not followed
+
+// image.rs (for files.rs)
+pub fn mounted() -> Vec<PathBuf>; // the image files recorded for each live mount under MOUNT_BASE
 ```
 
 ## Web API (`src/web.rs`, port 8097, served to `src/ui.html`)
@@ -958,7 +970,17 @@ answers, and two copies would scan at once. The install fails and its marker mea
   (the roots: `path` and `parent` null), a port of ps5-dump-forge's `listing::list_dir`: folders first, then by name, at most 10,000 entries, non-UTF-8 and
   unreadable entries left out, a link listed by its own path (the one `exclude` sees), `excluded` = `scan::excluded`, `included` = the path's own `include` entry overrides an `exclude` entry above it (scanned now, skipped without it). 400 for a path that is not absolute
   UTF-8, 404 when it does not exist, 500 for another read error. The Files tab: a folder's name opens it, the path above the list opens any folder on it, Up goes to `parent`, Main folders back to the roots, Circle/Backspace one folder back (to the roots from a scan root or a folder outside them, to the Library from the roots);
-  Exclude and Include call `/api/v1/manual/remove` and `/api/v1/manual/add` with the entry's path.
+  Exclude and Include call `/api/v1/manual/remove` and `/api/v1/manual/add` with the entry's path. Each row's More (⋯) opens a line with its size
+  (`/api/files/size`, asked when it opens) and Rename, Move and Delete: Rename asks the new name, Delete asks first and shows the size, Move
+  shows a banner while you open the target folder, then Move here. A refusal is shown above the list and changes nothing.
+- `POST /api/files/size` `{path}` -> `{bytes}`: a file's size, or `cache::du` of a folder (links not followed). 404 when it is gone.
+- `POST /api/files/rename` `{path, name}`, `/api/files/move` `{path, to}`, `/api/files/delete` `{path}` -> 204 (`files::rename`,
+  `files::move_into`, `files::delete`). Never touched: a link, a drive's root, `files::OWN`, and `busy` = `image::mounted()` plus the running
+  titles' `Source::origin` (a snapshot: a game launched right after is not in it). Move stays on one drive (same `st_dev`, as dump-forge): a
+  rename across drives can panic the kernel, and a copy needs a free space check, progress and cancel. Done: the `exclude` and `include`
+  entries at or under `path` move with it (a hidden game moved stays hidden), or go with a delete, in one `change_settings` save; the scan
+  is woken, so a moved game folder is found as moved. 400 for a bad body or path, 409 refused (nothing changed), 500 when the change failed
+  (a folder being deleted may be partly gone).
 - `POST /api/backport/delete/<TID>` -> deletes the title's `backport` as the last scan recorded it (never a path
   from the request), 204. Guards of `lock_title` (404, 409 while a pass holds `State::work`, a game runs or the
   title builds); 404 `no backport`; 409 EPERM unless the path is that recorded backport, absolute without `..`,
