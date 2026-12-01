@@ -677,6 +677,7 @@ fn route(state: &Arc<State>, head: &str, body: &[u8], loopback: bool) -> Reply {
         },
         ("POST", "/api/unhide") => unhide(state, body),
         ("POST", "/api/files") => files(state, body),
+        ("POST", "/api/files/size") => file_size(body),
         ("POST", "/api/files/rename") => file_op(state, body, "rename"),
         ("POST", "/api/files/delete") => file_op(state, body, "delete"),
         ("POST", "/api/hidden/delete") => delete_hidden(state, body),
@@ -1875,6 +1876,22 @@ fn files(state: &State, body: &[u8]) -> Reply {
     let parent = dir.parent().map(|p| p.to_string_lossy().into_owned());
     reply(200, "application/json", serde_json::json!({"path": dir.to_string_lossy(), "parent": parent, "entries": entries,
         "truncated": truncated}).to_string())
+}
+
+/// POST /api/files/size `{path}` -> `{bytes}`: a file's size, or everything in a folder (cache::du,
+/// links not followed), for the Files tab to show before an action. 404 when it is gone.
+/// ponytail: a big folder on USB takes a while; asked one entry at a time, never for a listing.
+fn file_size(body: &[u8]) -> Reply {
+    let Ok(b) = serde_json::from_slice::<Obj>(body) else { return reply(400, "text/plain", "expected a JSON object") };
+    let Some(path) = b.get("path").and_then(|v| v.as_str()).and_then(crate::files::clean) else {
+        return reply(400, "text/plain", "path: expected an absolute path");
+    };
+    let bytes = match fs::symlink_metadata(&path) {
+        Ok(m) if m.is_dir() => cache::du(&path),
+        Ok(m) => m.len(),
+        Err(e) => return reply(if e.kind() == std::io::ErrorKind::NotFound { 404 } else { 500 }, "text/plain", e.to_string()),
+    };
+    reply(200, "application/json", serde_json::json!({"bytes": bytes}).to_string())
 }
 
 /// What /api/files/{rename,delete} never touch besides files::OWN: the images mounted now and the
