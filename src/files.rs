@@ -137,6 +137,47 @@ pub fn rename(path: &Path, name: &str, busy: &[PathBuf]) -> Result<PathBuf, Erro
     Ok(to)
 }
 
+/// Moves `path` into the folder `to`, on the same drive only (same st_dev, as dump-forge's
+/// `move_`); never over another entry, never into itself, Kraken Mount's data or a busy path. The
+/// new path.
+pub fn move_into(path: &Path, to: &Path, busy: &[PathBuf]) -> Result<PathBuf, Error> {
+    if let Some(why) = refusal(path, "move", busy) {
+        return Err(Error::Refused(why));
+    }
+    let (shown, shown_to) = (path.display(), to.display());
+    let dest = match fs::symlink_metadata(to) {
+        Ok(m) if m.is_dir() => m,
+        Ok(_) => return Err(Error::Refused(format!("{shown_to} is not a folder"))),
+        Err(e) => return Err(Error::Refused(format!("reading {shown_to}: {e}"))),
+    };
+    let real_to = to.canonicalize().unwrap_or_else(|_| to.to_path_buf());
+    let real = path.canonicalize().unwrap_or_else(|_| path.to_path_buf());
+    if real_to.starts_with(&real) {
+        return Err(Error::Refused(format!("{shown} can't be moved into itself")));
+    }
+    if path.parent() == Some(to) {
+        return Err(Error::Refused(format!("{shown} is already in {shown_to}")));
+    }
+    let inside = |b: &Path| to.starts_with(b) || real_to.starts_with(b.canonicalize().unwrap_or_else(|_| b.to_path_buf()));
+    if let Some(own) = OWN.iter().map(Path::new).find(|o| inside(o)) {
+        return Err(Error::Refused(format!("{shown_to} is in Kraken Mount's own data ({}), which takes nothing moved in", own.display())));
+    }
+    if let Some(b) = busy.iter().find(|b| inside(b)) {
+        return Err(Error::Refused(format!("{shown_to} is inside {}, which is mounted or running now; stop the game first", b.display())));
+    }
+    let same_drive = fs::symlink_metadata(path).is_ok_and(|m| m.dev() == dest.dev());
+    if !same_drive {
+        return Err(Error::Refused(format!("can't move between drives: {shown_to} is on another drive than {shown}")));
+    }
+    let Some(name) = path.file_name() else { return Err(Error::Refused(format!("{shown} has no name"))) };
+    let target = to.join(name);
+    if fs::symlink_metadata(&target).is_ok() {
+        return Err(Error::Refused(format!("{} already exists", target.display())));
+    }
+    fs::rename(path, &target).map_err(|e| Error::Failed(format!("moving {shown} to {shown_to}: {e}")))?;
+    Ok(target)
+}
+
 /// Deletes `path`, a file or a folder with everything in it (links inside removed, not followed).
 pub fn delete(path: &Path, busy: &[PathBuf]) -> Result<(), Error> {
     if let Some(why) = refusal(path, "delete", busy) {

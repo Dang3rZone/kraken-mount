@@ -680,6 +680,7 @@ fn route(state: &Arc<State>, head: &str, body: &[u8], loopback: bool) -> Reply {
         ("POST", "/api/files/size") => file_size(body),
         ("POST", "/api/files/rename") => file_op(state, body, "rename"),
         ("POST", "/api/files/delete") => file_op(state, body, "delete"),
+        ("POST", "/api/files/move") => file_op(state, body, "move"),
         ("POST", "/api/hidden/delete") => delete_hidden(state, body),
         ("POST", "/api/unhide-all") => unhide_all(state),
         ("POST", p) if p.starts_with("/api/backport/delete/") => match delete_backport(state, &p["/api/backport/delete/".len()..]) {
@@ -1903,8 +1904,9 @@ fn files_busy(state: &State) -> Vec<PathBuf> {
     busy
 }
 
-/// POST /api/files/rename `{path, name}` (a new name in the same folder) and /api/files/delete
-/// `{path}` (a file or a folder with everything in it, for good), from the Files tab. 204, or the
+/// POST /api/files/rename `{path, name}` (a new name in the same folder), /api/files/move
+/// `{path, to}` (into the folder `to`, on the same drive) and /api/files/delete `{path}` (a file or
+/// a folder with everything in it, for good), from the Files tab. 204, or the
 /// refusal as text: 400 for a bad request, 409 when files::refusal says no, 500 when the change
 /// itself failed. The scan is woken, so a renamed game folder is found as moved.
 fn file_op(state: &State, body: &[u8], op: &str) -> Reply {
@@ -1917,6 +1919,12 @@ fn file_op(state: &State, body: &[u8], op: &str) -> Reply {
         "rename" => {
             let Some(name) = b.get("name").and_then(|v| v.as_str()) else { return reply(400, "text/plain", "name: expected a string") };
             crate::files::rename(&path, name, &busy).map(|to| log!("{}: renamed to {} from the Files tab", path.display(), to.display()))
+        }
+        "move" => {
+            let Some(to) = b.get("to").and_then(|v| v.as_str()).and_then(crate::files::clean) else {
+                return reply(400, "text/plain", "to: expected an absolute path");
+            };
+            crate::files::move_into(&path, &to, &busy).map(|to| log!("{}: moved to {} from the Files tab", path.display(), to.display()))
         }
         _ => crate::files::delete(&path, &busy).map(|()| log!("{}: deleted from the Files tab", path.display())),
     };
