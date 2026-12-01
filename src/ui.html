@@ -956,6 +956,14 @@ button.swatch[aria-checked="true"] { border-color: transparent; box-shadow: none
 .bprow button.bpname b { max-width: 100%; }
 .flcrumbs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); font: 1.1rem var(--font-mono); color: var(--ink-2); }
 .flcrumbs button { font: inherit; }
+/* More under a row: its size and Rename / Move / Delete. The Move banner above the list. */
+.flmore { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-2); padding: 0 0 var(--space-3); border-bottom: 1px solid var(--line); }
+.flmore .flsize { margin-inline-end: auto; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.flmove { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-bottom: var(--space-4); padding: var(--space-3); border-radius: var(--radius); background: var(--accent-soft); }
+.flmove span { margin-inline-end: auto; }
+.dialog input.field { display: block; width: 100%; height: 2.7rem; margin-bottom: var(--space-5); padding: 0 var(--space-3); border: 1px solid transparent;
+  border-radius: var(--radius); background: var(--control); color: var(--ink); font: inherit; font-size: 1.1rem; -webkit-appearance: none; appearance: none; }
+.dialog input.field:focus { background-color: var(--accent-soft); }
 .bprow button { flex: none; }
 #bplist:empty, #hdlist:empty { display: none; }
 .bprow .hdkind { flex: none; min-width: 3.5rem; text-align: center; padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm); font: 600 1rem var(--font-mono); background: var(--surface-2); color: var(--ink-2); }
@@ -1368,6 +1376,11 @@ html.kbd .sheet button.primary:focus { background: var(--accent); border-color: 
       </div>
     </div>
     <p class="bphint" data-i18n="flHint">Exclude keeps a folder or file out of the scan, Include brings one back, even inside an excluded folder. The scan only looks in the main folders and one folder below them, but never below a drive like /mnt/usb0.</p>
+    <div class="flmove" id="flmove" role="status" hidden>
+      <span id="flmovetext"></span>
+      <button class="small primary" id="flmovehere" type="button" data-i18n="flMoveHere">Move here</button>
+      <button class="small" id="flmovecancel" type="button" data-i18n="cancel">Cancel</button>
+    </div>
     <div class="flcrumbs" id="flpath" dir="ltr"></div>
     <p class="dstats" id="flcount" hidden></p>
     <p class="msg err" id="flmsg" role="alert"></p>
@@ -1603,6 +1616,7 @@ html.kbd .sheet button.primary:focus { background: var(--accent); border-color: 
   <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="ctitle">
     <h2 id="ctitle"></h2>
     <p id="ctext"></p>
+    <input class="field" id="cinput" type="text" hidden autocomplete="off" spellcheck="false" data-i18n-aria="flNewName">
     <div class="btns">
       <button id="cno" type="button" data-i18n="cancel">Cancel</button>
       <button id="cyes" class="danger" type="button"></button>
@@ -1755,6 +1769,9 @@ var MSG = {
     flHint: 'Exclude keeps a folder or file out of the scan, Include brings one back, even inside an excluded folder. The scan only looks in the main folders and one folder below them, but never below a drive like /mnt/usb0.',
     flEmpty: 'This folder is empty.', flTruncated: 'Only the first {n} entries are shown.', flCount: '{n} of {total} excluded here',
     flLoadFailed: 'Could not open the folder: {error}', flSetFailed: 'Could not change it: {error}',
+    flMore: 'More actions for', flRename: 'Rename', flMove: 'Move', flDelete: 'Delete', flMoveHere: 'Move here',
+    flSize: 'Size: {size}', flSizeLoading: 'Size: counting…', flSizeUnknown: 'Size: unknown', flRenameTitle: 'Rename', flNewName: 'New name',
+    flDeleteTitle: 'Delete {name}?', flDeleteText: "{path} ({size}) will be deleted for good. This can't be undone.", flMoving: 'Moving {name}. Open the folder to move it into, then press Move here. It stays on the same drive.',
     gAppearance: 'Appearance', uiTheme: 'Theme', themeDark: 'Dark', themeLight: 'Light', uiScheme: 'Color scheme',
     gLibrary: 'Library & scan', gEmu: 'Emulators',
     gNotify: 'Notifications & log', gMaint: 'Maintenance', expandMenu: 'Expand menu', collapseMenu: 'Collapse menu',
@@ -1948,6 +1965,9 @@ var MSG = {
     flHint: '«Исключить» убирает папку или файл из сканирования, «Включить» возвращает их, даже внутри исключённой папки. Сканируются только основные папки и папки на один уровень ниже, но никогда не ниже корня накопителя, например /mnt/usb0.',
     flEmpty: 'Папка пуста.', flTruncated: 'Показаны только первые {n} элементов.', flCount: 'Здесь исключено: {n} из {total}',
     flLoadFailed: 'Не удалось открыть папку: {error}', flSetFailed: 'Не удалось изменить: {error}',
+    flMore: 'Другие действия для', flRename: 'Переименовать', flMove: 'Переместить', flDelete: 'Удалить', flMoveHere: 'Переместить сюда',
+    flSize: 'Размер: {size}', flSizeLoading: 'Размер: подсчёт…', flSizeUnknown: 'Размер: неизвестен', flRenameTitle: 'Переименовать', flNewName: 'Новое имя',
+    flDeleteTitle: 'Удалить {name}?', flDeleteText: '{path} ({size}) будет удалён навсегда. Это нельзя отменить.', flMoving: 'Перемещение {name}. Откройте папку назначения и нажмите «Переместить сюда». Перемещение только в пределах того же диска.',
     gAppearance: 'Оформление', uiTheme: 'Тема', themeDark: 'Тёмная', themeLight: 'Светлая', uiScheme: 'Цветовая схема',
     gLibrary: 'Библиотека и сканирование', gEmu: 'Эмуляторы',
     gNotify: 'Уведомления и журнал', gMaint: 'Обслуживание', expandMenu: 'Развернуть меню', collapseMenu: 'Свернуть меню',
@@ -2176,6 +2196,9 @@ var MSG = {
     flHint: '排除会让文件夹或文件不再被扫描，包含会将其恢复，即使位于已排除的文件夹中。扫描只查看主文件夹及其下一层文件夹，但不会深入像 /mnt/usb0 这样的驱动器根目录。',
     flEmpty: '此文件夹为空。', flTruncated: '仅显示前 {n} 项。', flCount: '此处已排除 {n}/{total} 项',
     flLoadFailed: '无法打开文件夹：{error}', flSetFailed: '无法更改：{error}',
+    flMore: '更多操作：', flRename: '重命名', flMove: '移动', flDelete: '删除', flMoveHere: '移动到这里',
+    flSize: '大小：{size}', flSizeLoading: '大小：计算中…', flSizeUnknown: '大小：未知', flRenameTitle: '重命名', flNewName: '新名称',
+    flDeleteTitle: '删除 {name}？', flDeleteText: '{path}（{size}）将被永久删除，无法撤销。', flMoving: '正在移动 {name}。打开目标文件夹，然后按“移动到这里”。只能在同一驱动器内移动。',
     gAppearance: '外观', uiTheme: '主题', themeDark: '深色', themeLight: '浅色', uiScheme: '配色方案',
     gLibrary: '游戏库与扫描', gEmu: '模拟器',
     gNotify: '通知与日志', gMaint: '维护', expandMenu: '展开菜单', collapseMenu: '收起菜单',
@@ -2404,6 +2427,9 @@ var MSG = {
     flHint: 'Ausschließen nimmt einen Ordner oder eine Datei aus dem Scan, Einschließen holt sie zurück, auch in einem ausgeschlossenen Ordner. Der Scan sieht nur in die Hauptordner und eine Ordnerebene darunter, aber nie unter ein Laufwerk wie /mnt/usb0.',
     flEmpty: 'Dieser Ordner ist leer.', flTruncated: 'Nur die ersten {n} Einträge werden angezeigt.', flCount: '{n} von {total} hier ausgeschlossen',
     flLoadFailed: 'Ordner konnte nicht geöffnet werden: {error}', flSetFailed: 'Änderung fehlgeschlagen: {error}',
+    flMore: 'Weitere Aktionen für', flRename: 'Umbenennen', flMove: 'Verschieben', flDelete: 'Löschen', flMoveHere: 'Hierher verschieben',
+    flSize: 'Größe: {size}', flSizeLoading: 'Größe: wird gezählt…', flSizeUnknown: 'Größe: unbekannt', flRenameTitle: 'Umbenennen', flNewName: 'Neuer Name',
+    flDeleteTitle: '{name} löschen?', flDeleteText: '{path} ({size}) wird endgültig gelöscht. Das lässt sich nicht rückgängig machen.', flMoving: '{name} wird verschoben. Öffne den Zielordner und drücke Hierher verschieben. Es bleibt auf demselben Laufwerk.',
     gAppearance: 'Darstellung', uiTheme: 'Design', themeDark: 'Dunkel', themeLight: 'Hell', uiScheme: 'Farbschema',
     gLibrary: 'Bibliothek & Scan', gEmu: 'Emulatoren',
     gNotify: 'Benachrichtigungen & Protokoll', gMaint: 'Wartung', expandMenu: 'Menü ausklappen', collapseMenu: 'Menü einklappen',
@@ -2632,6 +2658,9 @@ var MSG = {
     flHint: 'Excluir deja una carpeta o un archivo fuera del escaneo, Incluir lo devuelve, incluso dentro de una carpeta excluida. El escaneo solo mira las carpetas principales y un nivel de carpetas por debajo, pero nunca por debajo de una unidad como /mnt/usb0.',
     flEmpty: 'Esta carpeta está vacía.', flTruncated: 'Solo se muestran las primeras {n} entradas.', flCount: '{n} de {total} excluidos aquí',
     flLoadFailed: 'No se pudo abrir la carpeta: {error}', flSetFailed: 'No se pudo cambiar: {error}',
+    flMore: 'Más acciones para', flRename: 'Renombrar', flMove: 'Mover', flDelete: 'Eliminar', flMoveHere: 'Mover aquí',
+    flSize: 'Tamaño: {size}', flSizeLoading: 'Tamaño: calculando…', flSizeUnknown: 'Tamaño: desconocido', flRenameTitle: 'Renombrar', flNewName: 'Nuevo nombre',
+    flDeleteTitle: '¿Eliminar {name}?', flDeleteText: '{path} ({size}) se eliminará para siempre. No se puede deshacer.', flMoving: 'Moviendo {name}. Abre la carpeta de destino y pulsa Mover aquí. Se queda en la misma unidad.',
     gAppearance: 'Apariencia', uiTheme: 'Tema', themeDark: 'Oscuro', themeLight: 'Claro', uiScheme: 'Esquema de color',
     gLibrary: 'Biblioteca y escaneo', gEmu: 'Emuladores',
     gNotify: 'Notificaciones y registro', gMaint: 'Mantenimiento', expandMenu: 'Expandir menú', collapseMenu: 'Contraer menú',
@@ -2860,6 +2889,9 @@ var MSG = {
     flHint: "Exclure retire un dossier ou un fichier de l'analyse, Inclure le rétablit, même dans un dossier exclu. L'analyse ne regarde que les dossiers principaux et un niveau de dossiers en dessous, jamais sous un disque comme /mnt/usb0.",
     flEmpty: 'Ce dossier est vide.', flTruncated: 'Seules les {n} premières entrées sont affichées.', flCount: '{n} sur {total} exclus ici',
     flLoadFailed: "Impossible d'ouvrir le dossier : {error}", flSetFailed: 'Impossible de modifier : {error}',
+    flMore: "Plus d'actions pour", flRename: 'Renommer', flMove: 'Déplacer', flDelete: 'Supprimer', flMoveHere: 'Déplacer ici',
+    flSize: 'Taille : {size}', flSizeLoading: 'Taille : calcul…', flSizeUnknown: 'Taille : inconnue', flRenameTitle: 'Renommer', flNewName: 'Nouveau nom',
+    flDeleteTitle: 'Supprimer {name} ?', flDeleteText: "{path} ({size}) sera supprimé définitivement. C'est irréversible.", flMoving: 'Déplacement de {name}. Ouvrez le dossier de destination, puis appuyez sur Déplacer ici. Il reste sur le même disque.',
     gAppearance: 'Apparence', uiTheme: 'Thème', themeDark: 'Sombre', themeLight: 'Clair', uiScheme: 'Palette de couleurs',
     gLibrary: 'Bibliothèque et analyse', gEmu: 'Émulateurs',
     gNotify: 'Notifications et journal', gMaint: 'Maintenance', expandMenu: 'Déplier le menu', collapseMenu: 'Replier le menu',
@@ -3088,6 +3120,9 @@ var MSG = {
     flHint: '除外するとフォルダーやファイルはスキャンされなくなり、含めると除外したフォルダーの中でも元に戻ります。スキャンはメインフォルダーとその1階層下だけを見ます。/mnt/usb0 のようなドライブの下は見ません。',
     flEmpty: 'このフォルダーは空です。', flTruncated: '最初の {n} 件だけを表示しています。', flCount: 'ここで除外中: {n} / {total}',
     flLoadFailed: 'フォルダーを開けませんでした: {error}', flSetFailed: '変更できませんでした: {error}',
+    flMore: 'その他の操作:', flRename: '名前を変更', flMove: '移動', flDelete: '削除', flMoveHere: 'ここに移動',
+    flSize: 'サイズ: {size}', flSizeLoading: 'サイズ: 計算中…', flSizeUnknown: 'サイズ: 不明', flRenameTitle: '名前を変更', flNewName: '新しい名前',
+    flDeleteTitle: '{name} を削除しますか?', flDeleteText: '{path} ({size}) は完全に削除されます。元に戻せません。', flMoving: '{name} を移動中です。移動先のフォルダーを開いて「ここに移動」を押してください。同じドライブ内だけで移動できます。',
     gAppearance: '外観', uiTheme: 'テーマ', themeDark: 'ダーク', themeLight: 'ライト', uiScheme: 'カラースキーム',
     gLibrary: 'ライブラリとスキャン', gEmu: 'エミュレーター',
     gNotify: '通知とログ', gMaint: 'メンテナンス', expandMenu: 'メニューを展開', collapseMenu: 'メニューを折りたたむ',
@@ -3316,6 +3351,9 @@ var MSG = {
     flHint: 'Excluir deixa uma pasta ou um arquivo fora da varredura, Incluir traz de volta, mesmo dentro de uma pasta excluída. A varredura só olha as pastas principais e um nível de pastas abaixo delas, mas nunca abaixo de uma unidade como /mnt/usb0.',
     flEmpty: 'Esta pasta está vazia.', flTruncated: 'Só as primeiras {n} entradas são mostradas.', flCount: '{n} de {total} excluídos aqui',
     flLoadFailed: 'Não foi possível abrir a pasta: {error}', flSetFailed: 'Não foi possível alterar: {error}',
+    flMore: 'Mais ações para', flRename: 'Renomear', flMove: 'Mover', flDelete: 'Excluir', flMoveHere: 'Mover para cá',
+    flSize: 'Tamanho: {size}', flSizeLoading: 'Tamanho: calculando…', flSizeUnknown: 'Tamanho: desconhecido', flRenameTitle: 'Renomear', flNewName: 'Novo nome',
+    flDeleteTitle: 'Excluir {name}?', flDeleteText: '{path} ({size}) será excluído para sempre. Não dá para desfazer.', flMoving: 'Movendo {name}. Abra a pasta de destino e toque em Mover para cá. Fica na mesma unidade.',
     gAppearance: 'Aparência', uiTheme: 'Tema', themeDark: 'Escuro', themeLight: 'Claro', uiScheme: 'Esquema de cores',
     gLibrary: 'Biblioteca e escaneamento', gEmu: 'Emuladores',
     gNotify: 'Notificações e log', gMaint: 'Manutenção', expandMenu: 'Expandir menu', collapseMenu: 'Recolher menu',
@@ -3544,6 +3582,9 @@ var MSG = {
     flHint: "Escludi toglie una cartella o un file dalla scansione, Includi lo riporta, anche dentro una cartella esclusa. La scansione guarda solo le cartelle principali e un livello di cartelle sotto, mai sotto un'unità come /mnt/usb0.",
     flEmpty: 'Questa cartella è vuota.', flTruncated: 'Sono mostrate solo le prime {n} voci.', flCount: '{n} di {total} esclusi qui',
     flLoadFailed: 'Impossibile aprire la cartella: {error}', flSetFailed: 'Impossibile modificare: {error}',
+    flMore: 'Altre azioni per', flRename: 'Rinomina', flMove: 'Sposta', flDelete: 'Elimina', flMoveHere: 'Sposta qui',
+    flSize: 'Dimensione: {size}', flSizeLoading: 'Dimensione: calcolo…', flSizeUnknown: 'Dimensione: sconosciuta', flRenameTitle: 'Rinomina', flNewName: 'Nuovo nome',
+    flDeleteTitle: 'Eliminare {name}?', flDeleteText: '{path} ({size}) verrà eliminato per sempre. Non si può annullare.', flMoving: 'Spostamento di {name}. Apri la cartella di destinazione e premi Sposta qui. Resta sulla stessa unità.',
     gAppearance: 'Aspetto', uiTheme: 'Tema', themeDark: 'Scuro', themeLight: 'Chiaro', uiScheme: 'Schema colori',
     gLibrary: 'Libreria e scansione', gEmu: 'Emulatori',
     gNotify: 'Notifiche e registro', gMaint: 'Manutenzione', expandMenu: 'Espandi menu', collapseMenu: 'Comprimi menu',
@@ -3772,6 +3813,9 @@ var MSG = {
     flHint: '제외하면 폴더나 파일이 스캔에서 빠지고, 포함하면 제외된 폴더 안에서도 다시 스캔됩니다. 스캔은 기본 폴더와 그 바로 아래 폴더만 확인하며, /mnt/usb0 같은 드라이브 아래는 보지 않습니다.',
     flEmpty: '이 폴더는 비어 있습니다.', flTruncated: '처음 {n}개 항목만 표시됩니다.', flCount: '여기서 {total}개 중 {n}개 제외됨',
     flLoadFailed: '폴더를 열 수 없습니다: {error}', flSetFailed: '변경할 수 없습니다: {error}',
+    flMore: '추가 작업:', flRename: '이름 바꾸기', flMove: '이동', flDelete: '삭제', flMoveHere: '여기로 이동',
+    flSize: '크기: {size}', flSizeLoading: '크기: 계산 중…', flSizeUnknown: '크기: 알 수 없음', flRenameTitle: '이름 바꾸기', flNewName: '새 이름',
+    flDeleteTitle: '{name}을(를) 삭제할까요?', flDeleteText: '{path} ({size})이(가) 영구 삭제됩니다. 되돌릴 수 없습니다.', flMoving: '{name} 이동 중입니다. 대상 폴더를 연 다음 여기로 이동을 누르세요. 같은 드라이브 안에서만 이동합니다.',
     gAppearance: '모양', uiTheme: '테마', themeDark: '다크', themeLight: '라이트', uiScheme: '색 구성',
     gLibrary: '라이브러리 및 스캔', gEmu: '에뮬레이터',
     gNotify: '알림 및 로그', gMaint: '유지 관리', expandMenu: '메뉴 펼치기', collapseMenu: '메뉴 접기',
@@ -4000,6 +4044,9 @@ var MSG = {
     flHint: 'الاستبعاد يُخرج مجلدًا أو ملفًا من المسح، والتضمين يعيده حتى داخل مجلد مستبعد. يمر المسح على المجلدات الرئيسية ومستوى واحد من المجلدات تحتها فقط، ولا يدخل أبدًا تحت محرك مثل /mnt/usb0.',
     flEmpty: 'هذا المجلد فارغ.', flTruncated: 'تُعرض أول {n} عناصر فقط.', flCount: 'المستبعد هنا: {n} من {total}',
     flLoadFailed: 'تعذّر فتح المجلد: {error}', flSetFailed: 'تعذّر التغيير: {error}',
+    flMore: 'إجراءات أخرى لـ', flRename: 'إعادة تسمية', flMove: 'نقل', flDelete: 'حذف', flMoveHere: 'انقل إلى هنا',
+    flSize: 'الحجم: {size}', flSizeLoading: 'الحجم: جارٍ الحساب…', flSizeUnknown: 'الحجم: غير معروف', flRenameTitle: 'إعادة تسمية', flNewName: 'الاسم الجديد',
+    flDeleteTitle: 'حذف {name}؟', flDeleteText: 'سيُحذف {path} ({size}) نهائيًا. لا يمكن التراجع عن ذلك.', flMoving: 'جارٍ نقل {name}. افتح المجلد الهدف ثم اضغط انقل إلى هنا. يبقى على نفس المحرك.',
     gAppearance: 'المظهر', uiTheme: 'السمة', themeDark: 'داكن', themeLight: 'فاتح', uiScheme: 'نظام الألوان',
     gLibrary: 'المكتبة والمسح', gEmu: 'المحاكيات',
     gNotify: 'الإشعارات والسجل', gMaint: 'الصيانة', expandMenu: 'توسيع القائمة', collapseMenu: 'طي القائمة',
@@ -4685,6 +4732,9 @@ $('hdall').onclick = function () {
 // entry. Exclude and Include go through /api/v1/manual/remove and add, which follow quer3q's
 // include rules (web.rs set_excluded), so the tab never edits `exclude` or `include` itself.
 var filesDir = '', filesData = null, filesReq = 0, filesRoots = [];
+// filesOpen: the path whose More line is open; filesSizes: /api/files/size answers by path (-1 =
+// failed), cleared on each listing; filesMove: {path, name} being moved (the Move banner).
+var filesOpen = null, filesSizes = {}, filesMove = null;
 function renderFiles(d) {
   var box = $('fllist'), list = d && Array.isArray(d.entries) ? d.entries : [];
   // The focused button's (kind, path), so a reload after Exclude keeps the focus on its row.
@@ -4711,8 +4761,23 @@ function renderFiles(d) {
     act.setAttribute('aria-label', t(f.excluded ? 'flInclude' : 'flExclude') + ' ' + f.path);
     act.onclick = function () { setExcluded(f.path, !f.excluded); };
     row.appendChild(act);
+    var more = el('button', 'small', '\u22ef');
+    more.type = 'button';
+    more.setAttribute('data-fl', 'more:' + f.path);
+    more.setAttribute('aria-label', t('flMore') + ' ' + f.path);
+    more.setAttribute('aria-expanded', String(filesOpen === f.path));
+    more.onclick = function () {
+      filesOpen = filesOpen === f.path ? null : f.path;
+      renderFiles(filesData);
+    };
+    row.appendChild(more);
     box.appendChild(row);
+    if (filesOpen === f.path) {
+      box.appendChild(moreRow(f));
+      if (filesSizes[f.path] == null) loadSize(f.path);
+    }
   });
+  renderMove();
   renderCrumbs(d && d.path);
   var nx = list.filter(function (f) { return f.excluded; }).length;
   $('flcount').hidden = !nx;
@@ -4727,6 +4792,89 @@ function renderFiles(d) {
     if (same) same.focus(); else if (fk != null && btns[0]) btns[0].focus();
   }
 }
+// The More line under a row: the entry's size (asked when it opens), Rename, Move and Delete.
+function moreRow(f) {
+  var box = el('div', 'flmore'), size = el('span', 'flsize', sizeText(f.path));
+  size.id = 'flsize';
+  box.appendChild(size);
+  [['flRename', renameEntry, 'small'], ['flMove', startMove, 'small'], ['flDelete', deleteEntry, 'small danger']].forEach(function (a) {
+    var b = el('button', a[2], t(a[0]));
+    b.type = 'button';
+    b.setAttribute('data-fl', a[0] + ':' + f.path);
+    b.setAttribute('aria-label', t(a[0]) + ' ' + f.path);
+    b.onclick = function () { a[1](f); };
+    box.appendChild(b);
+  });
+  return box;
+}
+function sizeText(path) {
+  var n = filesSizes[path];
+  return n == null ? t('flSizeLoading') : n < 0 ? t('flSizeUnknown') : t('flSize', { size: fmtSize(n) });
+}
+// The size of `path` (cached until the next listing), shown on its More line when that is open.
+async function loadSize(path) {
+  if (filesSizes[path] == null) {
+    try {
+      var r = await fetch('/api/files/size', { method: 'POST', body: JSON.stringify({ path: path }) });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      filesSizes[path] = (await r.json()).bytes;
+    } catch (e) { filesSizes[path] = -1; }
+    if (filesOpen === path && $('flsize')) setText($('flsize'), sizeText(path));
+  }
+  return filesSizes[path];
+}
+// POST a rename, move or delete; false (and the refusal shown) when it did not happen.
+async function fileOp(url, body) {
+  live($('flmsg'), null);
+  try {
+    var r = await fetch(url, { method: 'POST', body: JSON.stringify(body) });
+    if (r.ok) return true;
+    var why = (await r.text()) || 'HTTP ' + r.status;
+    live($('flmsg'), function () { return t('flSetFailed', { error: why }); });
+  } catch (e) { setBanner('offline', true); }
+  return false;
+}
+// After a rename, move or delete: a refusal changed nothing, so its message stays on screen (a
+// reload would clear it); a done one closes the More line and reloads the folder.
+function afterOp(done) {
+  if (!done) return;
+  filesOpen = null;
+  loadFiles(filesDir);
+  schedule(200);
+}
+function renameEntry(f) {
+  var name = f.path.split('/').pop();
+  ask(t('flRenameTitle'), f.path, t('flRename'), async function (to) {
+    if (!to || to === name) return;
+    afterOp(await fileOp('/api/files/rename', { path: f.path, name: to }));
+  }, { value: name, safe: true });
+}
+async function deleteEntry(f) {
+  var size = await loadSize(f.path);
+  ask(t('flDeleteTitle', { name: f.path.split('/').pop() }), t('flDeleteText', { path: f.path, size: size >= 0 ? fmtSize(size) : '?' }),
+    t('flDelete'), async function () { afterOp(await fileOp('/api/files/delete', { path: f.path })); });
+}
+// Move: browse to the target folder in this tab, then Move here (the same drive only, web.rs).
+function startMove(f) {
+  filesMove = { path: f.path, name: f.path.split('/').pop() };
+  filesOpen = null;
+  renderFiles(filesData);
+  $('flmovehere').focus();
+}
+function renderMove() {
+  $('flmove').hidden = !filesMove;
+  if (!filesMove) return;
+  setText($('flmovetext'), t('flMoving', { name: filesMove.name }));
+  $('flmovehere').disabled = !(filesData && filesData.path);
+}
+$('flmovehere').onclick = async function () {
+  if (!filesMove || !filesData || !filesData.path) return;
+  var done = await fileOp('/api/files/move', { path: filesMove.path, to: filesData.path });
+  if (done) filesMove = null;
+  afterOp(done);
+};
+$('flmovecancel').onclick = function () { filesMove = null; renderMove(); var b = driveButtons('files')[0]; if (b) b.focus(); };
+
 // The open folder's path: one button per folder above it, then the open folder as text.
 function renderCrumbs(path) {
   var box = $('flpath');
@@ -4755,6 +4903,7 @@ async function loadFiles(dir) {
     live($('flmsg'), null);
     filesDir = d.path || '';
     filesData = d;
+    filesSizes = {};
     if (!d.path) filesRoots = (d.entries || []).map(function (f) { return f.path; });
     renderFiles(d);
   } catch (e) {
@@ -5475,15 +5624,22 @@ function closeConfirm() {
   else if (modalOpen()) $('m-close').focus();
   else focusChip();
 }
-function ask(title, message, yes, fn) {
+// opts.value: a text field prefilled with it, and fn gets what was typed (Rename in the Files tab);
+// opts.safe: the yes button is not red.
+function ask(title, message, yes, fn, opts) {
+  opts = opts || {};
+  var field = $('cinput'), asking = opts.value != null;
   setText($('ctitle'), title);
   setText($('ctext'), message);
   setText($('cyes'), yes);
-  confirmFn = fn;
+  $('cyes').className = opts.safe ? 'primary' : 'danger';
+  field.hidden = !asking;
+  field.value = asking ? opts.value : '';
+  confirmFn = asking ? function () { fn(field.value.trim()); } : fn;
   confirmOpener = document.activeElement;
   $('confirm').hidden = false;
   syncInert();
-  $('cno').focus();
+  if (asking) { field.focus(); field.select(); } else $('cno').focus();
 }
 $('cno').onclick = function () { confirmFn = null; closeConfirm(); };
 $('cyes').onclick = function () {
@@ -6257,7 +6413,9 @@ document.addEventListener('keydown', function (e) {
   var arrow = /^Arrow/.test(k);
   if (!$('confirm').hidden) {
     if (k === 'Escape' || (k === 'Backspace' && !typing)) { e.preventDefault(); $('cno').click(); return; }
-    if (k === 'Tab') { keepTabInside(e, [$('cno'), $('cyes')]); return; }
+    if (k === 'Enter' && t === $('cinput')) { e.preventDefault(); $('cyes').click(); return; }
+    if (k === 'Tab') { keepTabInside(e, ($('cinput').hidden ? [] : [$('cinput')]).concat([$('cno'), $('cyes')])); return; }
+    if (typing && (k === 'ArrowLeft' || k === 'ArrowRight')) return;
     if (arrow && !PS) {
       e.preventDefault();
       (document.activeElement === $('cno') ? $('cyes') : $('cno')).focus();
