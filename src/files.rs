@@ -36,6 +36,25 @@ impl std::fmt::Display for Error {
     }
 }
 
+/// What a rename, move or delete never touches besides OWN (web.rs `files_busy`): a snapshot, a
+/// game launched right after is not in it.
+#[derive(Default)]
+pub struct Busy {
+    /// The image files mounted now (image::mounted): excluding one makes Kraken Mount release it.
+    pub mounted: Vec<PathBuf>,
+    /// The running titles' sources (Source::origin).
+    pub running: Vec<PathBuf>,
+}
+
+impl Busy {
+    /// Each busy path with the end of its refusal: what it is and what to do about it.
+    fn all(&self) -> impl Iterator<Item = (&PathBuf, &'static str)> {
+        let mounted = self.mounted.iter().map(|b| (b, "an image Kraken Mount has mounted; exclude it first so it is released"));
+        let running = self.running.iter().map(|b| (b, "the game that is running; close the game first"));
+        mounted.chain(running)
+    }
+}
+
 /// Kraken Mount's own data: its config, caches and logs, and the image mount points.
 pub const OWN: [&str; 2] = ["/data/krakenmount", crate::image::MOUNT_BASE];
 
@@ -55,10 +74,9 @@ fn overlaps(a: &Path, b: &Path) -> bool {
 }
 
 /// Why `path` may not be renamed, moved or deleted (`verb` names it in the message), or None.
-/// `busy`: the image files mounted now and the running games' sources (web.rs `files_busy`); a
-/// path that is one of them, holds one or lies inside one is refused. Checked as typed and as
-/// resolved, so a link higher up the path does not get around them.
-pub fn refusal(path: &Path, verb: &str, busy: &[PathBuf]) -> Option<String> {
+/// `busy`: a path that is one of them, holds one or lies inside one is refused. Checked as typed
+/// and as resolved, so a link higher up the path does not get around them.
+pub fn refusal(path: &Path, verb: &str, busy: &Busy) -> Option<String> {
     let shown = path.display();
     let meta = match fs::symlink_metadata(path) {
         Ok(m) => m,
@@ -87,11 +105,18 @@ pub fn refusal(path: &Path, verb: &str, busy: &[PathBuf]) -> Option<String> {
             return Some(format!("{shown} is, or holds, Kraken Mount's own data ({}), which is not {verb}d", own.display()));
         }
     }
-    for b in busy {
+    for (b, what) in busy.all() {
         let b_real = b.canonicalize().unwrap_or_else(|_| b.clone());
-        if overlaps(path, b) || overlaps(&real, &b_real) {
-            return Some(format!("{shown} is, holds or is inside {}, which is mounted or running now; stop the game first", b.display()));
+        if !overlaps(path, b) && !overlaps(&real, &b_real) {
+            continue;
         }
+        return Some(if path == b || real == b_real {
+            format!("{shown} is {what}")
+        } else if b.starts_with(path) || b_real.starts_with(&real) {
+            format!("{shown} holds {}, {what}", b.display())
+        } else {
+            format!("{shown} is inside {}, {what}", b.display())
+        });
     }
     None
 }
@@ -119,7 +144,7 @@ fn same_entry(a: &Path, b: &Path) -> bool {
 }
 
 /// Renames `path` to `name` in the same folder; never over another entry. The new path.
-pub fn rename(path: &Path, name: &str, busy: &[PathBuf]) -> Result<PathBuf, Error> {
+pub fn rename(path: &Path, name: &str, busy: &Busy) -> Result<PathBuf, Error> {
     if let Some(why) = refusal(path, "rename", busy) {
         return Err(Error::Refused(why));
     }
@@ -140,7 +165,7 @@ pub fn rename(path: &Path, name: &str, busy: &[PathBuf]) -> Result<PathBuf, Erro
 /// Moves `path` into the folder `to`, on the same drive only (same st_dev, as dump-forge's
 /// `move_`); never over another entry, never into itself, Kraken Mount's data or a busy path. The
 /// new path.
-pub fn move_into(path: &Path, to: &Path, busy: &[PathBuf]) -> Result<PathBuf, Error> {
+pub fn move_into(path: &Path, to: &Path, busy: &Busy) -> Result<PathBuf, Error> {
     if let Some(why) = refusal(path, "move", busy) {
         return Err(Error::Refused(why));
     }
@@ -162,8 +187,8 @@ pub fn move_into(path: &Path, to: &Path, busy: &[PathBuf]) -> Result<PathBuf, Er
     if let Some(own) = OWN.iter().map(Path::new).find(|o| inside(o)) {
         return Err(Error::Refused(format!("{shown_to} is in Kraken Mount's own data ({}), which takes nothing moved in", own.display())));
     }
-    if let Some(b) = busy.iter().find(|b| inside(b)) {
-        return Err(Error::Refused(format!("{shown_to} is inside {}, which is mounted or running now; stop the game first", b.display())));
+    if let Some((b, what)) = busy.all().find(|(b, _)| inside(b)) {
+        return Err(Error::Refused(format!("{shown_to} is inside {}, {what}", b.display())));
     }
     let same_drive = fs::symlink_metadata(path).is_ok_and(|m| m.dev() == dest.dev());
     if !same_drive {
@@ -179,7 +204,7 @@ pub fn move_into(path: &Path, to: &Path, busy: &[PathBuf]) -> Result<PathBuf, Er
 }
 
 /// Deletes `path`, a file or a folder with everything in it (links inside removed, not followed).
-pub fn delete(path: &Path, busy: &[PathBuf]) -> Result<(), Error> {
+pub fn delete(path: &Path, busy: &Busy) -> Result<(), Error> {
     if let Some(why) = refusal(path, "delete", busy) {
         return Err(Error::Refused(why));
     }
