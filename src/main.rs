@@ -437,8 +437,11 @@ fn publish(state: &State, r: &scan::ScanResult) {
     for src in &r.duplicates {
         games.push(web::Game { src: src.clone(), status: "duplicate", error: None, cache_size: 0, cache_built: None });
     }
-    for (path, _) in &r.unstable {
-        if let Some(g) = old.iter().find(|g| &g.src.path == path && g.status != "duplicate") {
+    // A game being moved has a new path: its old entry is found by title id and stays listed
+    // until the copy is stable.
+    for (path, tid) in &r.unstable {
+        let same = |g: &&web::Game| &g.src.path == path || tid.as_ref() == Some(&g.src.title_id);
+        if let Some(g) = old.iter().find(|g| same(g) && g.status != "duplicate") {
             if !games.iter().any(|n| n.src.title_id == g.src.title_id && n.status != "duplicate") {
                 games.push(g.clone());
             }
