@@ -1176,14 +1176,12 @@ pub fn refresh_fakelib(src: &Source, s: &Settings) -> Result<()> {
             let mtime = fs::metadata(d.join(DONE))?.modified()?;
             write_done(&d, src, s, mtime)
         })
-        .map_err(|e| {
-            let e = Error::new(e.kind(), format!("{} ({}): fakelib refresh: {e}", src.title_id, src.path.display()));
-            log!("{e}");
-            e
-        })
+        // main.rs finish() adds "<TID> (<path>): " and logs it.
+        .map_err(|e| Error::new(e.kind(), format!("fakelib refresh: {e}")))
 }
 
-/// Always rebuilds `src`'s cache. Errors carry the title id and source path and are logged.
+/// Always rebuilds `src`'s cache. Errors start with "cache build: "; main.rs finish() adds the
+/// title id and source path and logs them.
 pub fn build(src: &Source, s: &Settings) -> Result<()> {
     let d = dir(&src.title_id);
     log!("{}: building cache {} from {}", src.title_id, d.display(), src.path.display());
@@ -1202,8 +1200,7 @@ pub fn build(src: &Source, s: &Settings) -> Result<()> {
         log!("{}: cache built in {:.1} s", src.title_id, t0.elapsed().as_secs_f64());
     }
     r.map_err(|e| {
-        let e = Error::new(e.kind(), format!("{} ({}): cache build: {e}", src.title_id, src.path.display()));
-        log!("{e}");
+        let e = Error::new(e.kind(), format!("cache build: {e}"));
         // Without `.done` the cache is unusable: free what this build wrote. A failed clear_build
         // has no `before`: nothing is removed then.
         if let Some(b) = &before {
